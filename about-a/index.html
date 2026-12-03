@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Shubham Choudhary — Growth, writing, and clear thinking</title>
+<meta name="description" content="Shubham Choudhary leads Growth at Policybazaar. Author of My Ex Fell In Love. Speaker, mentor, and angel investor based in Gurugram." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Karla:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F0F2EF;
+  --ink:#171B18;
+  --muted:#676E69;
+  --rule:#D6DBD5;
+  --mark:#D8F05A;
+  --accent:#0E5F52;
+
+  --display:"Fraunces",Georgia,serif;
+  --body:"Karla",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+
+  --measure:34rem;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--body);
+  font-size:17px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ---------- shell ---------- */
+.shell{
+  max-width:1100px;
+  margin:0 auto;
+  padding:0 28px 96px;
+  display:grid;
+  grid-template-columns:250px minmax(0,1fr);
+  gap:64px;
+}
+
+/* ---------- left rail ---------- */
+.rail{padding-top:72px}
+.rail-inner{position:sticky;top:72px}
+.wordmark{
+  font-family:var(--display);
+  font-size:24px;
+  font-weight:600;
+  line-height:1.15;
+  letter-spacing:-0.02em;
+  margin:0 0 10px;
+}
+.wordmark a{color:inherit;text-decoration:none}
+.rail-note{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin:0 0 30px;
+}
+.rail nav{border-top:1px solid var(--rule);padding-top:6px}
+.rail nav a{
+  display:flex;
+  gap:12px;
+  align-items:baseline;
+  padding:7px 0;
+  color:var(--ink);
+  text-decoration:none;
+  font-size:15px;
+  border-bottom:1px solid transparent;
+}
+.rail nav a .num{
+  font-family:var(--mono);
+  font-size:11px;
+  color:var(--muted);
+  letter-spacing:0.04em;
+}
+.rail nav a:hover .label{box-shadow:inset 0 -2px 0 var(--mark)}
+.rail nav a[aria-current="page"] .label{box-shadow:inset 0 -8px 0 var(--mark)}
+.rail nav a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.rail-foot{margin-top:28px;font-size:14px;line-height:2}
+.rail-foot a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--rule)}
+.rail-foot a:hover{color:var(--ink);border-color:var(--ink)}
+
+/* ---------- main ---------- */
+main{padding-top:72px;min-width:0}
+.page{max-width:var(--measure)}
+.eyebrow{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin:0 0 18px;
+}
+h1{
+  font-family:var(--display);
+  font-weight:600;
+  font-size:clamp(34px,5vw,46px);
+  line-height:1.08;
+  letter-spacing:-0.025em;
+  margin:0 0 22px;
+}
+h2{
+  font-family:var(--display);
+  font-weight:600;
+  font-size:22px;
+  letter-spacing:-0.015em;
+  margin:52px 0 14px;
+}
+h3{
+  font-family:var(--body);
+  font-weight:700;
+  font-size:16px;
+  margin:26px 0 6px;
+}
+p{margin:0 0 18px}
+.lede{
+  font-family:var(--display);
+  font-size:clamp(19px,2.4vw,23px);
+  line-height:1.45;
+  letter-spacing:-0.01em;
+  margin-bottom:26px;
+}
+.muted{color:var(--muted)}
+a{color:var(--accent)}
+main p a,main li a{
+  color:var(--accent);
+  text-decoration:none;
+  box-shadow:inset 0 -1px 0 rgba(14,95,82,.35);
+}
+main p a:hover,main li a:hover{box-shadow:inset 0 -2px 0 var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- signature: the highlighter ---------- */
+mark.hl{
+  background-color:transparent;
+  background-image:linear-gradient(var(--mark),var(--mark));
+  background-repeat:no-repeat;
+  background-position:0 82%;
+  background-size:0% 40%;
+  color:inherit;
+  padding:0 .06em;
+  animation:swipe .75s .45s cubic-bezier(.22,1,.36,1) forwards;
+}
+@keyframes swipe{to{background-size:100% 40%}}
+
+/* ---------- contents index ---------- */
+.index{border-top:1px solid var(--rule);margin:44px 0 0}
+.index a{
+  display:grid;
+  grid-template-columns:34px 1fr;
+  gap:14px;
+  padding:16px 0;
+  border-bottom:1px solid var(--rule);
+  text-decoration:none;
+  color:var(--ink);
+}
+.index a:hover .idx-title{box-shadow:inset 0 -8px 0 var(--mark)}
+.idx-num{font-family:var(--mono);font-size:11px;color:var(--muted);padding-top:5px}
+.idx-title{font-family:var(--display);font-size:19px;font-weight:500;display:inline}
+.idx-desc{color:var(--muted);font-size:15px;margin-top:2px}
+
+/* ---------- lists & cards ---------- */
+ul.plain{list-style:none;padding:0;margin:0 0 18px}
+ul.plain li{padding:8px 0;border-bottom:1px solid var(--rule)}
+ul.plain li:last-child{border-bottom:0}
+.item{padding:16px 0;border-bottom:1px solid var(--rule)}
+.item:first-of-type{border-top:1px solid var(--rule)}
+.item .meta{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.item .title{font-family:var(--display);font-size:18px;font-weight:500;margin:3px 0 2px}
+.item .title a{color:var(--ink);text-decoration:none;box-shadow:none}
+.item .title a:hover{box-shadow:inset 0 -8px 0 var(--mark)}
+.item p{margin:2px 0 0;font-size:15px;color:var(--muted)}
+
+.note{
+  border-left:2px solid var(--mark);
+  padding:2px 0 2px 16px;
+  margin:0 0 18px;
+  color:var(--muted);
+  font-size:15px;
+}
+.cta{
+  display:inline-block;
+  font-family:var(--mono);
+  font-size:12px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  text-decoration:none;
+  color:var(--paper);
+  background:var(--ink);
+  padding:12px 20px;
+  margin:8px 12px 8px 0;
+}
+.cta:hover{background:var(--accent)}
+.cta.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.cta.ghost:hover{background:var(--mark);box-shadow:inset 0 0 0 1px var(--ink)}
+
+.todo{
+  font-family:var(--mono);
+  font-size:12px;
+  background:rgba(216,240,90,.5);
+  padding:1px 6px;
+  color:#3d4a13;
+}
+
+.pagefoot{margin-top:64px;padding-top:20px;border-top:1px solid var(--rule);font-size:14px;color:var(--muted)}
+
+/* ---------- entrance ---------- */
+.fade{opacity:0;transform:translateY(8px);animation:rise .6s cubic-bezier(.22,1,.36,1) forwards}
+.fade:nth-child(2){animation-delay:.06s}
+.fade:nth-child(3){animation-delay:.12s}
+.fade:nth-child(4){animation-delay:.18s}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* ---------- responsive ---------- */
+@media (max-width:880px){
+  .shell{grid-template-columns:1fr;gap:0;padding:0 22px 72px}
+  .rail{padding-top:40px}
+  .rail-inner{position:static}
+  .rail nav{display:flex;flex-wrap:wrap;gap:0 18px;border-bottom:1px solid var(--rule);padding-bottom:6px}
+  .rail nav a{border:0;padding:6px 0}
+  .rail nav a .num{display:none}
+  .rail-foot{display:none}
+  main{padding-top:34px}
+  .index a{grid-template-columns:26px 1fr;gap:10px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important;transition:none !important}
+  mark.hl{background-size:100% 40%}
+  .fade{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <aside class="rail">
+    <div class="rail-inner">
+      <p class="wordmark"><a href="#/">Shubham<br>Choudhary</a></p>
+      <p class="rail-note">Gurugram, India</p>
+      <nav id="nav" aria-label="Sections"></nav>
+      <div class="rail-foot">
+        <a href="https://linkedin.com/in/shubhamc" target="_blank" rel="noopener">LinkedIn</a><br>
+        <a href="mailto:hello@example.com" id="mail-rail">Email</a>
+      </div>
+    </div>
+  </aside>
+
+  <main id="view" tabindex="-1"></main>
+</div>
+
+<script>
+const NAV = [
+  {id:'',          num:'01', label:'Home'},
+  {id:'about',     num:'02', label:'About'},
+  {id:'writing',   num:'03', label:'Writing'},
+  {id:'speaking',  num:'04', label:'Speaking'},
+  {id:'mentoring', num:'05', label:'Mentoring'},
+  {id:'investing', num:'06', label:'Investing'}
+];
+
+const CONTENTS = [
+  {id:'about',     num:'02', title:'About',     desc:'The long version — work, the detour through fiction, and life away from the desk.'},
+  {id:'writing',   num:'03', title:'Writing',   desc:'Essays on growth, product and thinking clearly. Plus a novel I wrote at 21.'},
+  {id:'speaking',  num:'04', title:'Speaking',  desc:'Talks, panels and college lectures. Open to invitations.'},
+  {id:'mentoring', num:'05', title:'Mentoring', desc:'What I can actually help with, and how to book time.'},
+  {id:'investing', num:'06', title:'Investing', desc:'I write small angel cheques. Send me the idea.'}
+];
+
+const PAGES = {
+
+'': `
+<div class="page">
+  <p class="eyebrow fade">Growth · Product · Writing</p>
+  <h1 class="fade">Shubham Choudhary</h1>
+  <p class="lede fade">I lead Growth at Policybazaar — retention, customer communications and lifetime value.
+  Before any of that, I wrote a novel. I still think the two jobs are <mark class="hl">closer than they look</mark>.</p>
+  <p class="fade">Both are about paying attention to one person at a time and being honest about what actually moves them.
+  Day to day, my work is the unglamorous kind: figuring out why customers leave, what to say to them and when,
+  and what a relationship is worth over its full life rather than at the point of sale.</p>
+  <p class="fade">About eleven years in — engineering, then an MBA, then product, marketing and now running a business unit.
+  Somewhere in there I also became someone who enjoys teaching this craft more than performing it.</p>
+
+  <div class="index">
+    ${CONTENTS.map(c => `
+      <a href="#/${c.id}">
+        <span class="idx-num">${c.num}</span>
+        <span>
+          <span class="idx-title">${c.title}</span>
+          <span class="idx-desc" style="display:block">${c.desc}</span>
+        </span>
+      </a>`).join('')}
+  </div>
+
+  <h2>Currently</h2>
+  <ul class="plain">
+    <li>Growth BU Head at <a href="https://www.policybazaar.com/our-team/" target="_blank" rel="noopener">Policybazaar</a>, Gurugram.</li>
+    <li>Writing a series of essays on growth, decision-making and clear thinking.</li>
+    <li>Mentoring product and growth folks — a few conversations a month.</li>
+    <li>Investing small cheques in early ideas, mostly consumer and fintech.</li>
+    <li>Speaking at marketing and product events, and guest lecturing at colleges.</li>
+  </ul>
+
+  <p class="pagefoot">Best way to reach me — <a href="https://linkedin.com/in/shubhamc" target="_blank" rel="noopener">LinkedIn</a>
+  or <a href="mailto:hello@example.com">email</a>. <span class="todo">TODO: your public email</span></p>
+</div>`,
+
+'about': `
+<div class="page">
+  <p class="eyebrow fade">02 — About</p>
+  <h1 class="fade">The longer version</h1>
+  <p class="lede fade">I got into growth sideways, and I think that's why I approach it the way I do.</p>
+
+  <p>I studied electronics engineering at MNIT Jaipur. In my final year, instead of doing the sensible thing,
+  I wrote a novel — <a href="#/writing">My Ex Fell In Love</a> — which a publisher picked up in 2012.
+  I also wrote for a handful of anthologies and kept a blog that nobody asked for.
+  It taught me the one skill I've used every year since: how to hold a reader's attention when they owe you nothing.</p>
+
+  <p>Then an MBA at XLRI Jamshedpur, and a first proper job at Zensar (RPG Group), where I ran marketing for the
+  South Africa business. Enterprise B2B — long cycles, few customers, every conversation high-stakes. Good training in patience.</p>
+
+  <p>I joined Policybazaar as a product manager and now lead the Growth business unit.
+  The mandate is retention marketing, customer communications and lifetime value — which in practice means
+  owning the relationship after the first sale, across tens of millions of customers,
+  and treating each of those relationships as something with a real number attached to it.</p>
+
+  <h2>What I'm actually good at</h2>
+  <ul class="plain">
+    <li><strong>Retention and lifecycle systems</strong> — cohorts, churn, renewal and the machinery underneath.</li>
+    <li><strong>Communication at scale</strong> — what to say, to whom, on which channel, without becoming noise.</li>
+    <li><strong>LTV and unit economics</strong> — making the business case in numbers a CFO will accept.</li>
+    <li><strong>Building and running teams</strong> — product, marketing and analytics people in one room.</li>
+    <li><strong>Thinking in public</strong> — taking a messy problem and making it legible to everyone in the meeting.</li>
+  </ul>
+
+  <h2>Away from work</h2>
+  <p>I follow football closely and argue about it with data. I keep long, indefensible ranked lists of music.
+  I read a lot — mostly biographies and business writing. I like whiskey and having opinions about it.
+  And I spend as much time as I can with my family, which is the part of the list I'm least willing to trade away.</p>
+  <p class="note"><span class="todo">TODO</span> Confirm or replace these — I've drafted them from what you've mentioned before.
+  A couple of specific, slightly odd details here will do more work than a generic list.</p>
+
+  <p class="pagefoot">The formal version lives on <a href="https://linkedin.com/in/shubhamc" target="_blank" rel="noopener">LinkedIn</a>.</p>
+</div>`,
+
+'writing': `
+<div class="page">
+  <p class="eyebrow fade">03 — Writing</p>
+  <h1 class="fade">Writing</h1>
+  <p class="lede fade">I write to find out what I think. Most of what follows started as an
+  <mark class="hl">argument I lost in a meeting</mark>.</p>
+
+  <p>These are essays on growth, product, business decisions and thinking clearly — the parts of the job
+  a CV can't carry. I'm writing them in sequence, and they may add up to a book eventually.
+  No newsletter, no schedule. New pieces land here.</p>
+
+  <h2>Essays</h2>
+  <div class="item">
+    <div class="meta">Coming soon</div>
+    <div class="title">The first essay</div>
+    <p>Nothing published here yet. <span class="todo">TODO: send me your first 2–3 essay titles + drafts and I'll build the article pages and index.</span></p>
+  </div>
+
+  <h2>The book</h2>
+  <p><strong>My Ex Fell In Love</strong> (Leadstart, 2012). A funny, unserious novel about engineering college,
+  first love and the confident stupidity of being twenty. I wrote it in my final year at MNIT.
+  It is not a business book and I make no defence of it — people still write to me about it,
+  which is more than most things I've made can claim.</p>
+  <p>It's on <a href="https://www.goodreads.com/book/show/16134439-my-ex-fell-in-love" target="_blank" rel="noopener">Goodreads</a>.
+  I also contributed to the anthologies <em>Shades of Love</em> and <em>First Date Stories</em> around the same time.
+  <span class="todo">TODO: Amazon / buy link, cover image</span></p>
+
+  <h2>How I think about writing</h2>
+  <p>Clear writing is just clear thinking with the evidence left in. If I can't write down why a growth number moved,
+  I don't understand why it moved. Most strategy documents fail not because the strategy is wrong but because nobody
+  could tell what was being claimed. So I try to write short sentences, name the trade-off, and be willing to be wrong on the record.</p>
+
+  <p class="pagefoot">Older, sillier writing lives on an
+  <a href="https://abuginmymind.wordpress.com/" target="_blank" rel="noopener">abandoned blog</a> from another decade.
+  <span class="todo">TODO: keep or drop this link?</span></p>
+</div>`,
+
+'speaking': `
+<div class="page">
+  <p class="eyebrow fade">04 — Speaking</p>
+  <h1 class="fade">Speaking</h1>
+  <p class="lede fade">I speak at marketing and product events, and I teach at colleges whenever I'm asked.
+  I enjoy it more than I expected to.</p>
+
+  <p>I'm most useful on stage when the topic has real numbers behind it — what retention actually costs,
+  what personalisation does and doesn't do, how a growth team is organised, how insurance customers behave.
+  I'd rather show the working than deliver a keynote.</p>
+
+  <h2>Topics I can speak on</h2>
+  <ul class="plain">
+    <li>Retention, renewals and lifecycle marketing at scale</li>
+    <li>Customer communication — channels, frequency, and the cost of being annoying</li>
+    <li>LTV, unit economics and making growth defensible to the board</li>
+    <li>Product and growth in Indian fintech and insurance</li>
+    <li>Careers in product and growth — for campus and early-career audiences</li>
+  </ul>
+
+  <h2>Selected appearances</h2>
+  <div class="item">
+    <div class="meta">MoEngage · #GROWTH Summit, Mumbai · 2025</div>
+    <div class="title"><a href="https://www.hashgrowth.org/events/growth-summit-2025-mumbai/" target="_blank" rel="noopener">How Policybazaar leveraged MoEngage to fuel growth</a></div>
+    <p>Session with Raj Rambhia on scaling engagement infrastructure.</p>
+  </div>
+  <div class="item">
+    <div class="meta">MoEngage · #GROWTH panel</div>
+    <div class="title"><a href="https://www.hashgrowth.org/videos/" target="_blank" rel="noopener">Seamless and agile customer experience</a></div>
+    <p>Panel with product and growth leaders from Bajaj Finserv and Mahindra.</p>
+  </div>
+  <div class="item">
+    <div class="meta">MMA Global</div>
+    <div class="title"><a href="https://mmaglobal.com/speakers/shubham-choudhary" target="_blank" rel="noopener">Speaker profile</a></div>
+    <p>Marketing and media alliance sessions on growth and customer engagement.</p>
+  </div>
+  <div class="item">
+    <div class="meta">Guest lectures</div>
+    <div class="title">Campus sessions on product and growth</div>
+    <p><span class="todo">TODO: which colleges, which years — I'd like to name them.</span></p>
+  </div>
+
+  <p class="note">Have an event, a podcast or a classroom? I'm happy to consider it, including smaller internal sessions.</p>
+  <p>
+    <a class="cta" href="mailto:hello@example.com?subject=Speaking%20invitation">Invite me to speak</a>
+    <a class="cta ghost" href="https://linkedin.com/in/shubhamc" target="_blank" rel="noopener">Message on LinkedIn</a>
+  </p>
+  <p class="pagefoot"><span class="todo">TODO: YouTube links to talks, event photos, LinkedIn post links — send them and I'll embed video thumbnails here.</span></p>
+</div>`,
+
+'mentoring': `
+<div class="page">
+  <p class="eyebrow fade">05 — Mentoring</p>
+  <h1 class="fade">Mentoring</h1>
+  <p class="lede fade">I mentor people in product and growth. No fee for the first conversation, and
+  <mark class="hl">no pretending I have answers I don't</mark>.</p>
+
+  <p>I've been on both sides of this — the person who badly needed someone to explain how a career actually
+  compounds, and the person who now interviews for those roles. Most of what helped me was specific,
+  slightly uncomfortable advice from someone with no stake in flattering me. That's what I try to offer.</p>
+
+  <h2>What I can genuinely help with</h2>
+  <ul class="plain">
+    <li><strong>Growth and retention craft</strong> — building a lifecycle programme, choosing metrics, setting up experiments that survive contact with a real business.</li>
+    <li><strong>Product management</strong> — moving from execution to ownership, writing specs people act on, working with data and engineering.</li>
+    <li><strong>Marketing careers</strong> — performance vs. brand vs. lifecycle, and which door to walk through when.</li>
+    <li><strong>Career decisions</strong> — staying vs. switching, startup vs. scale-up, the offer that looks better than it is.</li>
+    <li><strong>Interviews and case rounds</strong> — growth and product cases, structuring an answer, what senior interviewers are listening for.</li>
+    <li><strong>MBA and campus questions</strong> — whether it's worth it, and what to do with it if you go.</li>
+  </ul>
+
+  <h2>What I'm not the right person for</h2>
+  <p>Deep engineering or data science, design craft, fundraising mechanics, or anything where you need
+  someone to tell you your plan is great. I'll be direct, and occasionally that's not what people want.</p>
+
+  <h2>How it works</h2>
+  <p>Book a 30-minute slot. Come with one specific question rather than "can you review my career" —
+  the specific ones are where I'm actually useful. If it's going somewhere, we can keep talking.</p>
+  <p>
+    <a class="cta" href="#" id="book-link">Book a session</a>
+    <a class="cta ghost" href="mailto:hello@example.com?subject=Mentoring">Email me instead</a>
+  </p>
+  <p class="pagefoot"><span class="todo">TODO: your Topmate / Calendly / Google Calendar link, and whether sessions are free or paid.</span></p>
+</div>`,
+
+'investing': `
+<div class="page">
+  <p class="eyebrow fade">06 — Investing</p>
+  <h1 class="fade">Angel investing</h1>
+  <p class="lede fade">I write small cheques into early companies, and I'd rather be useful than large.</p>
+
+  <p>My money is a rounding error next to a proper fund. What I can offer alongside it is a decade of
+  scar tissue in growth, retention and customer communication — the questions that usually surface in
+  year two, when acquisition gets expensive and you discover what your customers are actually worth.</p>
+
+  <h2>What interests me</h2>
+  <ul class="plain">
+    <li>Consumer internet and fintech, especially anything with a repeat-purchase or renewal motion</li>
+    <li>Insurance and financial services — I know where the bodies are buried here</li>
+    <li>Tools for growth, marketing and customer engagement teams</li>
+    <li>Products with an unglamorous, real distribution advantage</li>
+  </ul>
+  <p class="note"><span class="todo">TODO</span> Tell me your actual thesis, typical cheque size, stage, and whether you want to name past investments. I've written a placeholder that's honest but generic — yours will be sharper.</p>
+
+  <h2>How to pitch me</h2>
+  <p>Email a short note — what you're building, who it's for, what you've learned that others haven't,
+  and what you want from me. A deck is welcome but not required. I read everything and reply to most things,
+  though not always quickly. If it isn't a fit I'll say so plainly rather than go quiet.</p>
+  <p>
+    <a class="cta" href="mailto:hello@example.com?subject=Pitch">Send me your idea</a>
+  </p>
+  <p class="pagefoot">Not investment advice, not a fund, no fees — just a person with a small cheque book.</p>
+</div>`
+};
+
+/* ---------- router ---------- */
+const view = document.getElementById('view');
+const nav  = document.getElementById('nav');
+
+nav.innerHTML = NAV.map(n =>
+  '<a href="#/' + n.id + '" data-id="' + n.id + '"><span class="num">' + n.num + '</span><span class="label">' + n.label + '</span></a>'
+).join('');
+
+function route(){
+  const id = (location.hash.replace(/^#\/?/, '') || '').split('?')[0];
+  const key = PAGES[id] !== undefined ? id : '';
+  view.innerHTML = PAGES[key];
+  nav.querySelectorAll('a').forEach(a => {
+    if (a.dataset.id === key) a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  });
+  const titles = {'':'Shubham Choudhary','about':'About','writing':'Writing','speaking':'Speaking','mentoring':'Mentoring','investing':'Investing'};
+  document.title = (key ? titles[key] + ' — ' : '') + 'Shubham Choudhary';
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
