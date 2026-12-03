@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>15/0 — Beat the Impossible Scoreline</title>
+<meta name="description" content="A football draft game. Spin a legendary international squad, draft a 4-4-2 under real position rules, and try to win by sixteen." />
+<meta name="theme-color" content="#070a1c" />
+<meta property="og:title" content="15/0 — Beat the Impossible Scoreline" />
+<meta property="og:description" content="Spin a legendary international squad, draft a 4-4-2, and try to win by sixteen." />
+<meta property="og:type" content="website" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;padding:0;background:#070a1c}
+
+*,*::before,*::after{box-sizing:border-box}
+.a-root{
+  --bg:#070a1c; --bg2:#0b1030; --card:#101740; --line:rgba(255,255,255,.10);
+  --txt:#E8ECFF; --dim:#8890BE; --acc:#5B8CFF; --hot:#FF4E7A; --ok:#3BE0A0;
+  --gold:#FFC53D; --purple:#B98BFF; --green:#4CD9A0; --white:#E8ECFF; --grey:#6B739E;
+  --pad:max(14px, env(safe-area-inset-left));
+  font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  background:var(--bg);color:var(--txt);
+  min-height:100vh;padding:0 0 calc(40px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;
+}
+.a-root img,.a-root svg{max-width:100%}
+.wrap{max-width:840px;margin:0 auto;padding:0 var(--pad);width:100%}
+.a-root button{touch-action:manipulation}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
+
+/* header + tabs */
+.top{border-bottom:1px solid var(--line);padding:14px 0 0;margin-bottom:20px;
+  background:linear-gradient(180deg,#0a1030,transparent)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em}
+.brand span{color:var(--hot)}
+.tabs{display:flex;gap:2px;margin-top:12px;overflow-x:auto;scrollbar-width:none;
+  -webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);
+  padding:11px 13px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;
+  min-height:44px}
+.tabs button[data-on="1"]{color:var(--txt);border-bottom-color:var(--acc)}
+
+h1{font-size:clamp(28px,7vw,42px);line-height:1.05;letter-spacing:-.03em;margin:22px 0 10px;font-weight:800}
+h2{font-size:19px;margin:26px 0 8px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:15px;margin:18px 0 6px;font-weight:700}
+p{line-height:1.65;color:var(--dim);font-size:14px;margin:0 0 12px}
+p b,li b{color:var(--txt)}
+ul,ol{color:var(--dim);font-size:14px;line-height:1.7;padding-left:20px;margin:0 0 14px}
+a{color:var(--acc)}
+.kicker{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--acc);font-weight:700}
+
+.btn{background:var(--acc);color:#06091c;border:0;border-radius:8px;padding:13px 22px;
+  font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.btn:hover{filter:brightness(1.1)} .btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.hot{background:var(--hot);color:#fff}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn.sm{padding:8px 13px;font-size:13px;border-radius:6px}
+.btn:focus-visible,.pl:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.grid{display:flex;flex-direction:column;gap:16px}
+.col-pick{order:1} .col-xi{order:2}
+@media(min-width:820px){
+  .grid{display:grid;grid-template-columns:1fr 348px;align-items:start}
+  .col-pick{order:2} .col-xi{order:1}
+}
+
+/* formation list — the draft board */
+.xi{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg2)}
+.band{display:flex;align-items:center;gap:8px;padding:7px 12px;background:rgba(91,140,255,.09);
+  font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);font-weight:700;
+  border-top:1px solid var(--line)}
+.band:first-child{border-top:0}
+.sl{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid rgba(255,255,255,.05)}
+.sl .pos{width:34px;flex:none;font-size:11px;font-weight:700;letter-spacing:.06em}
+.sl .nm{flex:1;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl .nm em{display:block;font-style:normal;font-size:11px;color:var(--dim);font-weight:400}
+.sl.empty .nm{color:var(--grey);font-weight:400}
+.sl.hi{background:rgba(91,140,255,.12)}
+.r{font-size:12px;font-weight:600;width:30px;text-align:right;flex:none}
+.r.lbl{color:var(--grey);font-weight:500}
+.xihead{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg2);
+  border-bottom:1px solid var(--line)}
+.xihead .pos{width:34px;flex:none}
+.xihead .nm{flex:1;min-width:0}
+.xihead .r{font-size:10px;letter-spacing:.08em;color:var(--grey);font-weight:700}
+.g{color:var(--gold)}.pu{color:var(--purple)}.gr{color:var(--green)}.wh{color:var(--white)}.gy{color:var(--grey)}
+
+/* role dots */
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.d-gk{background:#FFC53D}.d-def{background:#5B8CFF}.d-mid{background:#4CD9A0}.d-fwd{background:#FF4E7A}
+
+/* spin — the ball is the button */
+.spin{text-align:center;padding:14px 0 6px}
+.reel{font-size:clamp(19px,5.5vw,24px);font-weight:800;letter-spacing:-.02em;min-height:52px;
+  display:flex;flex-direction:column;justify-content:center}
+.reel small{display:block;font-size:11.5px;color:var(--dim);font-weight:500;letter-spacing:.1em;
+  text-transform:uppercase;margin-top:3px}
+.reel.blur{opacity:.5;filter:blur(.5px)}
+.track{position:relative;height:30px;margin:2px 0 6px;overflow:hidden}
+.track::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;
+  background:repeating-linear-gradient(90deg,var(--line) 0 8px,transparent 8px 16px)}
+.flyer{position:absolute;top:2px;animation:fly 1.15s linear infinite}
+@keyframes fly{from{left:-12%;transform:rotate(0)}to{left:106%;transform:rotate(1080deg)}}
+.ballbtn{width:min(34vw,124px);aspect-ratio:1;border-radius:50%;border:0;background:none;padding:0;
+  cursor:pointer;display:grid;place-items:center;margin:2px auto 0;
+  filter:drop-shadow(0 12px 24px rgba(0,0,0,.55));transition:transform .18s ease}
+.ballbtn svg{width:100%;height:100%;display:block}
+.ballbtn:not(:disabled):hover{transform:scale(1.05)}
+.ballbtn:not(:disabled):active{transform:scale(.94)}
+.ballbtn.rolling{animation:roll .5s linear infinite}
+@keyframes roll{to{transform:rotate(360deg)}}
+.blbl{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);
+  font-weight:700;margin-top:12px}
+
+/* squad picks — page scrolls, the box never does */
+.rhead{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:9px;
+  padding:9px 11px;margin:2px 0 7px;background:var(--card);border-bottom:1px solid var(--line);
+  font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey);font-weight:700}
+.rhead .who{flex:1;min-width:0}
+.rhead .sp{width:7px;flex:none}
+.pl{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:rgba(255,255,255,.03);
+  border:1px solid var(--line);border-radius:10px;padding:11px 10px;color:var(--txt);font:inherit;
+  cursor:pointer;margin-bottom:7px;min-height:52px}
+.pl:hover:not(:disabled){background:rgba(91,140,255,.14);border-color:var(--acc)}
+.pl:disabled{opacity:.3;cursor:not-allowed}
+.pl .who{flex:1;min-width:0}
+.pl .who b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .who span{font-size:11.5px;color:var(--dim)}
+.list{padding:0}
+.hint{font-size:11.5px;color:var(--grey);margin:2px 0 10px;line-height:1.5}
+
+/* scoreboard */
+.sb{text-align:center;padding:26px 16px}
+.sb .sc{display:flex;align-items:center;justify-content:center;gap:22px;margin:12px 0 6px}
+.sb .sc b{font-size:clamp(40px,12vw,60px);font-weight:800;letter-spacing:-.04em;line-height:1}
+.sb .sc small{display:block;font-size:11px;color:var(--dim);font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;margin-top:6px}
+.sb .sc i{font-style:normal;color:var(--grey);font-size:26px}
+.feed{text-align:left;margin-top:18px;min-height:160px;display:flex;flex-direction:column;gap:7px}
+.evt{display:flex;gap:10px;font-size:13px;line-height:1.45;color:var(--dim)}
+.evt .m{color:var(--grey);width:34px;flex:none;font-size:11.5px}
+.evt.goal{color:var(--ok)}.evt.goal .m{color:var(--ok)}
+.evt.ag{color:var(--hot)}.evt.ag .m{color:var(--hot)}
+
+.bar{margin-bottom:10px}
+.bar .hd{display:flex;justify-content:space-between;font-size:11.5px;color:var(--dim);
+  letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin-bottom:5px}
+.bar .hd b{color:var(--txt)}
+.bar .tr{height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden}
+.bar .fl{height:100%;border-radius:3px;transition:width .45s ease}
+
+table{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0}
+th{text-align:left;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--grey);
+  font-weight:700;padding:6px 5px;border-bottom:1px solid var(--line)}
+td{padding:7px 5px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}
+td.n{text-align:right;width:32px;font-weight:600;font-size:12px}
+.src{font-size:12px;color:var(--grey);line-height:1.6}
+.foot{border-top:1px solid var(--line);margin-top:36px;padding-top:16px;font-size:11.5px;color:var(--grey);line-height:1.7}
+
+/* small screens */
+@media(max-width:400px){
+  h2{font-size:17px;margin-top:22px}
+  .sb{padding:20px 10px}
+  .sb .sc{gap:14px}
+  .card{padding:13px}
+  .rhead{margin-left:-13px;margin-right:-13px;padding-left:13px;padding-right:13px}
+  .sl{padding:10px 10px;gap:8px}
+  .sl .pos{width:30px}
+  .xihead{padding-left:10px;padding-right:10px;gap:8px}
+  .xihead .pos{width:30px}
+  .r{width:28px}
+  td,th{padding:6px 3px}
+}
+@media(prefers-reduced-motion:reduce){
+  .bar .fl{transition:none}
+  .ballbtn,.ballbtn.rolling,.flyer{animation:none;transition:none}
+}
+</style>
+</head>
+<body>
+<div id="app" class="a-root"></div>
+<script>
+(function(){
+"use strict";
+
+/* =====================================================================
+   15/0 — Beat the Impossible Scoreline
+   Football draft game in the style of 500-0.com.
+   Single self-contained page: no build step, no framework.
+   ===================================================================== */
+
+/* ---------- squads: [name, positions, ATT, MID, DEF, evidence?] ---------- */
+var SQUADS = [
+  { id: "hun54", name: "Hungary", era: "1954", p: [
+    ["Gyula Grosics","GK",18,42,88],["Jenő Buzánszky","RB",38,58,80],["Gyula Lóránt","CB",36,56,82],
+    ["Mihály Lantos","LB",44,62,80],["József Bozsik","CM",58,90,70],["József Zakariás","CM",40,70,78],
+    ["László Budai","RM",70,76,44],["Nándor Hidegkuti","CM,ST",84,88,44,"39 goals in 69 caps; the original deep-lying No.9"],
+    ["Zoltán Czibor","LM",76,80,40],
+    ["Ferenc Puskás","ST,LM",96,92,34,"84 goals in 85 caps — 0.99 per game, one of the highest ratios on record"],
+    ["Sándor Kocsis","ST",93,70,32,"75 goals in 68 caps; 11 goals at the 1954 World Cup"]]},
+
+  { id: "bra70", name: "Brazil", era: "1970", p: [
+    ["Félix","GK",22,40,80],["Carlos Alberto","RB",62,78,86],["Brito","CB",38,58,82],
+    ["Piazza","CB",40,66,84],["Everaldo","LB",42,62,78],
+    ["Jairzinho","RM",89,82,44,"Scored in all six matches at the 1970 World Cup"],
+    ["Gérson","CM",60,92,58],["Clodoaldo","CM",52,80,76],["Rivelino","LM",82,90,52],
+    ["Pelé","ST",97,95,42,"77 goals in 92 caps (RSSSF); FIFA Player of the Century (joint)"],
+    ["Tostão","ST",84,86,40]]},
+
+  { id: "bra82", name: "Brazil", era: "1982", p: [
+    ["Waldir Peres","GK",20,36,72],["Leandro","RB",58,78,82],["Oscar","CB",40,62,83],
+    ["Luizinho","CB",38,58,80],["Júnior","LB",64,84,78],
+    ["Zico","CM,RM",91,94,38,"48 goals in 71 caps; three-time South American Footballer of the Year"],
+    ["Falcão","CM",74,90,70],["Toninho Cerezo","CM",54,82,76],["Éder","LM",82,80,42],
+    ["Sócrates","CM,ST",82,92,54],["Careca","ST",87,74,38],["Serginho","ST",64,56,34]]},
+
+  { id: "bra94", name: "Brazil", era: "1994", p: [
+    ["Taffarel","GK",20,40,85],["Jorginho","RB",52,70,78],["Aldair","CB",42,68,87],
+    ["Márcio Santos","CB",38,56,77],["Branco","LB",64,70,78],["Dunga","CM",44,78,87],
+    ["Mauro Silva","CM",36,74,88],["Raí","CM",74,84,50],["Zinho","LM",68,78,54],
+    ["Mazinho","RM,CM",54,74,74],
+    ["Romário","ST",94,84,30,"55 goals in 70 caps; 1994 World Cup Golden Ball, FIFA World Player 1994"],
+    ["Bebeto","ST",87,80,36,"39 goals in 75 caps"]]},
+
+  { id: "bra02", name: "Brazil", era: "2002", p: [
+    ["Marcos","GK",20,40,86],["Cafu","RB",66,82,85,"142 caps; three World Cup finals"],
+    ["Lúcio","CB",54,68,89],["Roque Júnior","CB",42,60,78],["Roberto Carlos","LB",74,80,83],
+    ["Gilberto Silva","CM",42,76,85],["Kléberson","CM",48,74,76],["Juninho Paulista","CM",68,84,52],
+    ["Ronaldinho","LM,CM",89,95,42,"Ballon d'Or 2005; FIFA World Player 2004, 2005"],
+    ["Rivaldo","LM,ST",91,92,44,"Ballon d'Or 1999"],
+    ["Ronaldo","ST",97,86,32,"62 goals in 98 caps; two Ballon d'Or, youngest ever winner (1997)"],
+    ["Denílson","LM",64,78,38]]},
+
+  { id: "bra18", name: "Brazil", era: "2014–22", p: [
+    ["Alisson","GK",18,48,92,"IFFHS World's Best Goalkeeper 2021; inaugural Yashin Trophy 2019"],
+    ["Dani Alves","RB",66,84,78],["Thiago Silva","CB",48,72,92],["Marquinhos","CB",46,70,88],
+    ["Marcelo","LB",68,82,72],["Casemiro","CM",50,78,91],["Bruno Guimarães","CM",56,82,78],
+    ["Philippe Coutinho","LM,CM",78,84,40],
+    ["Neymar","LM,ST",92,94,36,"Brazil's record scorer, ahead of Pelé"],
+    ["Vinícius Júnior","LM,ST",88,86,38],["Richarlison","ST",80,72,44],["Rodrygo","RM,ST",80,82,40]]},
+
+  { id: "arg86", name: "Argentina", era: "1986", p: [
+    ["Nery Pumpido","GK",18,38,79],["José Luis Cuciuffo","RB",40,58,78],["Oscar Ruggeri","CB",46,60,87],
+    ["José Luis Brown","CB",42,56,82],["Julio Olarticoechea","LB",46,66,80],["Ricardo Giusti","RM,CM",50,74,80],
+    ["Sergio Batista","CM",42,74,82],["Héctor Enrique","CM",56,78,68],["Jorge Burruchaga","RM,CM",78,84,56],
+    ["Diego Maradona","CM,ST",95,99,40,"1986 World Cup Golden Ball; FIFA Player of the Century (joint) — never eligible for the Ballon d'Or, which was Europe-only until 1995"],
+    ["Jorge Valdano","ST",82,76,40],["Daniel Passarella","CB",60,74,89,"Scored 22 goals from defence in 70 caps"]]},
+
+  { id: "arg94", name: "Argentina", era: "1994–98", p: [
+    ["Sergio Goycochea","GK",16,36,84],["Javier Zanetti","RB",56,78,87],["Roberto Ayala","CB",42,64,89],
+    ["José Chamot","CB",40,58,80],["Roberto Sensini","LB,CB",42,64,82],["Fernando Redondo","CM",48,90,78],
+    ["Diego Simeone","CM",54,78,85],["Juan Sebastián Verón","CM",68,88,64],["Ariel Ortega","RM,CM",78,86,38],
+    ["Claudio Caniggia","LM,ST",82,76,36],
+    ["Gabriel Batistuta","ST",94,76,36,"54 goals in 78 caps — 0.69 per game; Argentina's record scorer until Messi"],
+    ["Abel Balbo","ST",76,68,36]]},
+
+  { id: "arg14", name: "Argentina", era: "2006–14", p: [
+    ["Sergio Romero","GK",16,42,85],["Pablo Zabaleta","RB",50,72,85],["Walter Samuel","CB",44,60,87],
+    ["Ezequiel Garay","CB",42,62,84],["Marcos Rojo","LB",40,60,78],["Javier Mascherano","CM",38,78,91],
+    ["Juan Román Riquelme","CM",76,95,40],["Ángel Di María","RM,LM",84,90,50],["Pablo Aimar","CM,LM",74,86,38],
+    ["Lionel Messi","RM,ST",98,99,34,"Record eight Ballon d'Or; 100+ goals in 198 caps"],
+    ["Carlos Tévez","ST",84,80,50],["Hernán Crespo","ST",90,72,34,"35 goals in 64 caps"]]},
+
+  { id: "arg22", name: "Argentina", era: "2022", p: [
+    ["Emiliano Martínez","GK",16,46,90,"Two Yashin Trophies; 2022 World Cup Golden Glove"],
+    ["Nahuel Molina","RB",52,70,78],["Cristian Romero","CB",44,66,88],["Nicolás Otamendi","CB",46,62,85],
+    ["Nicolás Tagliafico","LB",42,66,80],["Rodrigo De Paul","CM",56,82,76],["Enzo Fernández","CM",60,86,76],
+    ["Alexis Mac Allister","CM",66,84,72],["Papu Gómez","LM",70,78,46],["Julián Álvarez","ST",84,78,48],
+    ["Lautaro Martínez","ST",87,72,40]]},
+
+  { id: "ned74", name: "Netherlands", era: "1974", p: [
+    ["Jan Jongbloed","GK",18,44,74],["Wim Suurbier","RB",50,68,80],["Wim Rijsbergen","CB",38,56,78],
+    ["Ruud Krol","CB,LB",50,76,87],["Arie Haan","CM,CB",64,82,76],["Johan Neeskens","CM",74,86,83],
+    ["Wim van Hanegem","CM",68,90,68],["Johnny Rep","RM,ST",80,74,40],["Rob Rensenbrink","LM",82,84,40],
+    ["Johan Cruyff","CM,ST",92,98,44,"Three Ballon d'Or (1971, 1973, 1974); 1974 World Cup Golden Ball"],
+    ["Piet Keizer","LM",74,78,38]]},
+
+  { id: "ned88", name: "Netherlands", era: "1988", p: [
+    ["Hans van Breukelen","GK",16,40,84],["Berry van Aerle","RB",38,56,78],["Ronald Koeman","CB",72,86,83],
+    ["Adri van Tiggelen","CB,LB",36,52,78],["Frank Rijkaard","CM,CB",64,86,91],["Jan Wouters","CM",44,74,82],
+    ["Arnold Mühren","CM,LM",58,82,56],["Gerald Vanenburg","RM",68,76,44],
+    ["Ruud Gullit","CM,ST",90,93,58,"Ballon d'Or 1987"],
+    ["Marco van Basten","ST",96,84,34,"Three Ballon d'Or (1988, 1989, 1992); top scorer of Euro 1988"],
+    ["Erwin Koeman","LM",54,74,64],["John Bosman","ST",70,60,34]]},
+
+  { id: "ned10", name: "Netherlands", era: "1998–2010", p: [
+    ["Edwin van der Sar","GK",16,50,89,"130 caps; IFFHS World's Best Goalkeeper 2009"],
+    ["Michael Reiziger","RB",42,66,80],["Jaap Stam","CB",42,62,91],["Frank de Boer","CB",46,76,85],
+    ["Giovanni van Bronckhorst","LB",54,76,78],["Edgar Davids","CM",50,82,86],["Clarence Seedorf","CM",72,88,66],
+    ["Wesley Sneijder","CM",80,90,48],["Marc Overmars","LM",82,82,42],["Arjen Robben","RM",89,88,38],
+    ["Dennis Bergkamp","ST",90,93,34,"Ballon d'Or runner-up 1993; 37 goals in 79 caps"],
+    ["Patrick Kluivert","ST",89,78,36,"40 goals in 79 caps"],
+    ["Ruud van Nistelrooy","ST",91,66,30,"35 goals in 70 caps"]]},
+
+  { id: "ger74", name: "West Germany", era: "1974", p: [
+    ["Sepp Maier","GK",16,44,87],["Berti Vogts","RB",38,60,87],
+    ["Franz Beckenbauer","CB",60,93,91,"Ballon d'Or 1972 and 1976 — the only defender with two"],
+    ["Hans-Georg Schwarzenbeck","CB",32,52,82],["Paul Breitner","LB,CM",66,84,78],["Wolfgang Overath","CM",62,86,62],
+    ["Rainer Bonhof","CM",62,80,74],["Uli Hoeneß","RM,ST",78,78,44],["Jürgen Grabowski","RM,LM",72,78,46],
+    ["Gerd Müller","ST",96,62,28,"68 goals in 62 caps — 1.10 per game; Ballon d'Or 1970"],
+    ["Bernd Hölzenbein","LM,ST",74,72,38]]},
+
+  { id: "ger90", name: "Germany", era: "1990", p: [
+    ["Bodo Illgner","GK",16,42,83,"UEFA Best European Goalkeeper 1991"],
+    ["Thomas Berthold","RB",40,60,80],["Jürgen Kohler","CB",38,56,89],["Klaus Augenthaler","CB",44,66,85],
+    ["Andreas Brehme","LB",64,78,83],
+    ["Lothar Matthäus","CM",78,93,78,"Ballon d'Or 1990; inaugural FIFA World Player of the Year 1991"],
+    ["Guido Buchwald","CM,CB",42,64,86],["Thomas Häßler","RM,CM",70,84,46],["Pierre Littbarski","RM,LM",74,82,42],
+    ["Jürgen Klinsmann","ST",90,76,42,"47 goals in 108 caps"],["Rudi Völler","ST",86,76,40]]},
+
+  { id: "ger14", name: "Germany", era: "2014", p: [
+    ["Manuel Neuer","GK",16,58,95,"Five IFFHS World's Best Goalkeeper awards (joint record); 2014 World Cup Golden Glove"],
+    ["Philipp Lahm","RB,CM",54,86,87],["Mats Hummels","CB",48,74,89],["Jérôme Boateng","CB",42,70,87],
+    ["Benedikt Höwedes","LB,CB",36,56,80],["Bastian Schweinsteiger","CM",58,88,83],["Toni Kroos","CM",66,94,68],
+    ["Sami Khedira","CM",54,78,80],["Mesut Özil","CM,LM",72,92,40],["Thomas Müller","RM,ST",89,84,50],
+    ["Miroslav Klose","ST",89,70,36,"71 goals in 137 caps; all-time World Cup top scorer with 16"],
+    ["Mario Götze","LM,ST",78,82,40]]},
+
+  { id: "ita82", name: "Italy", era: "1982", p: [
+    ["Dino Zoff","GK",16,44,90,"World Cup winner as captain at 40; 112 caps"],
+    ["Claudio Gentile","RB,CB",34,56,88],["Gaetano Scirea","CB",48,78,91],["Fulvio Collovati","CB",34,52,80],
+    ["Antonio Cabrini","LB",52,72,85],["Marco Tardelli","CM",68,80,83],["Gabriele Oriali","CM",42,70,80],
+    ["Giancarlo Antognoni","CM",70,86,50],["Bruno Conti","RM,LM",78,84,48],
+    ["Paolo Rossi","ST",89,70,32,"Ballon d'Or 1982; Golden Boot and Golden Ball at the 1982 World Cup"],
+    ["Francesco Graziani","ST",74,68,38]]},
+
+  { id: "ita94", name: "Italy", era: "1990–96", p: [
+    ["Gianluca Pagliuca","GK",16,40,85],["Mauro Tassotti","RB",36,60,82],
+    ["Franco Baresi","CB",46,82,94,"Ballon d'Or runner-up 1989; World Soccer Player of the Year 1989"],
+    ["Alessandro Costacurta","CB",36,62,86],
+    ["Paolo Maldini","LB",52,78,95,"126 caps; Ballon d'Or runner-up 1994; World Soccer Player of the Year 1994"],
+    ["Demetrio Albertini","CM",54,84,70],["Dino Baggio","CM",48,72,78],["Roberto Donadoni","RM,LM",70,84,52],
+    ["Roberto Baggio","CM,ST",91,93,34,"Ballon d'Or 1993; FIFA World Player of the Year 1993"],
+    ["Gianluca Vialli","ST",82,74,40],["Giuseppe Signori","ST,LM",84,72,32],["Gianfranco Zola","CM,ST",82,86,34]]},
+
+  { id: "ita06", name: "Italy", era: "2006", p: [
+    ["Gianluigi Buffon","GK",16,50,95,"Five IFFHS World's Best Goalkeeper awards; top three fourteen times; 2006 World Cup Golden Glove"],
+    ["Gianluca Zambrotta","RB,LB",52,74,85],
+    ["Fabio Cannavaro","CB",40,66,93,"Ballon d'Or 2006 — the only outfield defender to win it since Sammer"],
+    ["Alessandro Nesta","CB",40,68,92],["Fabio Grosso","LB",48,66,80],
+    ["Andrea Pirlo","CM",64,95,60,"Three man-of-the-match awards at the 2006 World Cup"],
+    ["Gennaro Gattuso","CM",32,66,89],["Mauro Camoranesi","RM",70,78,56],["Francesco Totti","CM,ST",86,92,40],
+    ["Luca Toni","ST",84,64,40],["Alessandro Del Piero","ST",88,84,36],["Marco Materazzi","CB",48,52,82]]},
+
+  { id: "fra84", name: "France", era: "1984", p: [
+    ["Joël Bats","GK",16,40,81],["Manuel Amoros","RB",46,68,82],["Patrick Battiston","CB",40,64,82],
+    ["Maxime Bossis","CB",42,68,84],["Jean-François Domergue","LB",50,64,76],
+    ["Michel Platini","CM",91,95,40,"Three consecutive Ballon d'Or (1983–85); nine goals at Euro 1984 in five games"],
+    ["Jean Tigana","CM",56,86,78],["Alain Giresse","CM",68,88,56],["Luis Fernández","CM",44,74,82],
+    ["Dominique Rocheteau","RM,ST",78,78,38],["Didier Six","LM",68,70,38],["Bernard Lacombe","ST",74,66,36]]},
+
+  { id: "fra98", name: "France", era: "1998–2000", p: [
+    ["Fabien Barthez","GK",16,44,86,"1998 World Cup Golden Glove"],
+    ["Lilian Thuram","RB,CB",40,70,91,"142 caps, a France record at retirement"],
+    ["Marcel Desailly","CB",42,68,91],["Laurent Blanc","CB",48,76,87],["Bixente Lizarazu","LB",48,72,85],
+    ["Didier Deschamps","CM",40,78,82],["Patrick Vieira","CM",54,82,87],
+    ["Zinédine Zidane","CM",86,97,48,"Ballon d'Or 1998; three FIFA World Player awards; 2006 World Cup Golden Ball"],
+    ["Youri Djorkaeff","RM,ST",80,84,40],
+    ["Thierry Henry","LM,ST",93,86,36,"51 goals in 123 caps; France's record scorer until Giroud"],
+    ["David Trezeguet","ST",89,64,30],["Robert Pirès","LM",82,86,40]]},
+
+  { id: "fra18", name: "France", era: "2018–22", p: [
+    ["Hugo Lloris","GK",16,44,87,"145 caps as France captain"],
+    ["Benjamin Pavard","RB",44,66,80],["Raphaël Varane","CB",42,68,90],["Samuel Umtiti","CB",40,64,82],
+    ["Theo Hernández","LB",60,72,74],["N'Golo Kanté","CM",42,80,94],["Paul Pogba","CM",68,88,72],
+    ["Aurélien Tchouaméni","CM",46,78,84],["Antoine Griezmann","CM,ST",86,90,50],
+    ["Kylian Mbappé","LM,ST",95,88,32,"Hat-trick in the 2022 World Cup final; Golden Boot 2022"],
+    ["Ousmane Dembélé","RM",78,84,34,"Ballon d'Or 2025"],
+    ["Olivier Giroud","ST",82,68,42,"France's record international scorer"]]},
+
+  { id: "esp10", name: "Spain", era: "2008–12", p: [
+    ["Iker Casillas","GK",16,46,94,"Five IFFHS World's Best Goalkeeper awards, five consecutive 2008–12; 2010 World Cup Golden Glove"],
+    ["Sergio Ramos","RB,CB",56,70,91,"180 caps; 20+ international goals from defence"],
+    ["Carles Puyol","CB",44,64,91],["Gerard Piqué","CB",48,78,86],["Jordi Alba","LB",56,76,78],
+    ["Sergio Busquets","CM",40,90,85],["Xabi Alonso","CM",54,88,74],
+    ["Xavi","CM",64,98,60,"Ballon d'Or top three in 2009, 2010 and 2011; Euro 2008 and 2012 team of the tournament"],
+    ["Andrés Iniesta","CM,LM",76,96,50,"Scorer of the 2010 World Cup final goal; Ballon d'Or runner-up 2010"],
+    ["David Silva","RM,CM",78,92,42],
+    ["David Villa","ST,LM",91,82,36,"59 goals in 98 caps — Spain's record scorer"],
+    ["Fernando Torres","ST",86,74,34]]},
+
+  { id: "por06", name: "Portugal", era: "2004–06", p: [
+    ["Ricardo","GK",16,40,85],["Miguel","RB",44,66,78],["Ricardo Carvalho","CB",40,68,89],
+    ["Jorge Andrade","CB",36,56,82],["Nuno Valente","LB",38,60,76],["Maniche","CM",62,82,74],
+    ["Costinha","CM",36,68,82],["Deco","CM",72,92,56],["Rui Costa","CM",76,90,42],
+    ["Luís Figo","RM",86,93,42,"Ballon d'Or 2000; FIFA World Player 2001"],
+    ["Simão Sabrosa","LM,RM",78,80,40],["Pauleta","ST",84,68,34,"47 goals in 88 caps"]]},
+
+  { id: "por16", name: "Portugal", era: "2016–22", p: [
+    ["Rui Patrício","GK",16,42,86],["Cédric Soares","RB",42,64,76],["Pepe","CB",46,62,89],
+    ["Rúben Dias","CB",42,68,91],["Raphaël Guerreiro","LB",54,78,72],["João Moutinho","CM",54,86,70],
+    ["William Carvalho","CM",42,74,80],["Bruno Fernandes","CM",78,88,58],["Bernardo Silva","RM,CM",76,92,52],
+    ["Cristiano Ronaldo","LM,ST",97,86,34,"All-time record international scorer: 145 goals in 226 caps; five Ballon d'Or"],
+    ["Nani","LM,RM",78,78,42],["João Félix","ST",76,80,34]]},
+
+  { id: "eng90", name: "England", era: "1986–90", p: [
+    ["Peter Shilton","GK",16,42,89,"125 caps, an England record"],
+    ["Gary Stevens","RB",38,56,76],["Terry Butcher","CB",38,52,82],["Des Walker","CB",34,56,84],
+    ["Stuart Pearce","LB",56,66,84],["Paul Gascoigne","CM",76,92,50],["David Platt","CM",72,78,66],
+    ["Bryan Robson","CM",70,80,82],["Chris Waddle","RM,LM",78,84,38],["John Barnes","LM",82,86,40],
+    ["Gary Lineker","ST",91,66,28,"48 goals in 80 caps; Golden Boot at the 1986 World Cup"],
+    ["Peter Beardsley","CM,ST",78,84,42]]},
+
+  { id: "eng04", name: "England", era: "1996–2006", p: [
+    ["David Seaman","GK",16,40,87],["Gary Neville","RB",38,64,82],["Rio Ferdinand","CB",40,72,89],
+    ["John Terry","CB",48,60,89],["Ashley Cole","LB",46,70,88],["Steven Gerrard","CM",82,90,76],
+    ["Frank Lampard","CM",82,86,64,"Ballon d'Or runner-up 2005"],["Paul Scholes","CM",74,92,56],
+    ["David Beckham","RM",74,92,50],
+    ["Alan Shearer","ST",93,70,38,"Premier League all-time top scorer with 260"],
+    ["Michael Owen","ST",89,70,28,"Ballon d'Or 2001"],["Wayne Rooney","ST,CM",89,86,48]]},
+
+  { id: "eng21", name: "England", era: "2018–24", p: [
+    ["Jordan Pickford","GK",16,44,83],["Kyle Walker","RB",48,68,85],["John Stones","CB",42,78,87],
+    ["Harry Maguire","CB",44,58,80],["Luke Shaw","LB",46,70,78],["Declan Rice","CM",48,78,87],
+    ["Jude Bellingham","CM",82,90,70],["Jordan Henderson","CM",42,76,78],["Phil Foden","LM,CM",82,90,42],
+    ["Bukayo Saka","RM",82,86,48],
+    ["Harry Kane","ST",93,86,36,"England's record international scorer; three Premier League Golden Boots"],
+    ["Raheem Sterling","LM,ST",82,78,38]]},
+
+  { id: "uru14", name: "Uruguay", era: "2010–18", p: [
+    ["Fernando Muslera","GK",16,42,85],["Martín Cáceres","RB,CB",40,58,82],["Diego Godín","CB",48,62,92],
+    ["José María Giménez","CB",42,58,85],["Álvaro Pereira","LB",54,68,76],["Egidio Arévalo Ríos","CM",32,68,82],
+    ["Matías Vecino","CM",50,72,74],["Federico Valverde","CM",68,86,78],["Nicolás Lodeiro","LM,CM",66,80,50],
+    ["Luis Suárez","ST",93,84,38,"69 goals in 143 caps — Uruguay's record scorer"],
+    ["Edinson Cavani","ST",89,72,48,"58 goals in 136 caps"],
+    ["Diego Forlán","ST",87,82,36,"2010 World Cup Golden Ball"]]},
+
+  { id: "col94", name: "Colombia", era: "1990–2018", p: [
+    ["René Higuita","GK",28,58,72],["Juan Cuadrado","RB,RM",70,80,58],["Iván Córdoba","CB",38,56,85],
+    ["Mario Yepes","CB",40,56,84],["Johan Mojica","LB",48,64,72],
+    ["Carlos Valderrama","CM",68,94,38,"South American Footballer of the Year 1987 and 1993; 111 caps"],
+    ["Freddy Rincón","CM",72,80,60],["James Rodríguez","CM,LM",82,90,40,"2014 World Cup Golden Boot"],
+    ["Faustino Asprilla","RM,ST",82,78,34],["Radamel Falcao","ST",89,68,32,"Colombia's record scorer"],
+    ["Adolfo Valencia","ST",72,62,34]]},
+
+  { id: "nga94", name: "Nigeria", era: "1994–98", p: [
+    ["Peter Rufai","GK",16,38,78],["Augustine Eguavoen","RB",38,56,76],["Uche Okechukwu","CB",36,50,80],
+    ["Taribo West","CB",34,48,82],["Celestine Babayaro","LB",48,68,76],["Sunday Oliseh","CM",48,78,82],
+    ["Mutiu Adepoju","CM",54,70,68],
+    ["Jay-Jay Okocha","CM,RM",80,92,44,"BBC African Footballer of the Year 2003, 2004"],
+    ["Finidi George","RM",76,80,42],["Emmanuel Amunike","LM",78,76,42,"African Footballer of the Year 1994"],
+    ["Rashidi Yekini","ST",87,64,30,"37 goals — Nigeria's record scorer; African Footballer of the Year 1993"],
+    ["Nwankwo Kanu","ST",82,82,34]]},
+
+  { id: "cmr90", name: "Cameroon", era: "1990–2004", p: [
+    ["Thomas N'Kono","GK",16,40,83,"African Footballer of the Year 1979 and 1982"],
+    ["Geremi","RB,RM",54,74,72],["Rigobert Song","CB",34,50,80],["Emmanuel Kundé","CB,CM",46,62,78],
+    ["Pierre Womé","LB",42,58,74],["Marc-Vivien Foé","CM",44,72,82],["Jean Makoun","CM",46,72,76],
+    ["Cyrille Makanaky","LM,CM",66,72,46],["Lauren","RM,RB",56,72,76],
+    ["Roger Milla","ST",84,74,32,"African Footballer of the Year 1976 and 1990; oldest scorer in World Cup history"],
+    ["Samuel Eto'o","ST",92,78,34,"56 goals in 118 caps; four-time African Footballer of the Year"],
+    ["Patrick Mboma","ST",80,66,36]]},
+
+  { id: "cro18", name: "Croatia", era: "1998–2018", p: [
+    ["Danijel Subašić","GK",16,42,83],["Šime Vrsaljko","RB",42,64,76],["Dejan Lovren","CB",38,56,80],
+    ["Domagoj Vida","CB",42,56,80],["Robert Jarni","LB",54,72,78],
+    ["Luka Modrić","CM",72,96,64,"Ballon d'Or 2018; 2018 World Cup Golden Ball; 196 caps"],
+    ["Ivan Rakitić","CM",66,86,70],["Zvonimir Boban","CM",74,88,52],["Ivan Perišić","LM",80,82,50],
+    ["Davor Šuker","ST",89,76,30,"1998 World Cup Golden Boot; Ballon d'Or runner-up 1998"],
+    ["Mario Mandžukić","ST",82,66,48]]},
+
+  { id: "bel18", name: "Belgium", era: "2014–20", p: [
+    ["Thibaut Courtois","GK",16,46,91,"IFFHS World's Best Goalkeeper 2018; 2018 World Cup Golden Glove"],
+    ["Thomas Meunier","RB",48,66,74],["Vincent Kompany","CB",48,68,89],["Toby Alderweireld","CB,RB",42,72,87],
+    ["Jan Vertonghen","CB,LB",44,68,85],["Axel Witsel","CM",46,80,80],
+    ["Kevin De Bruyne","CM,RM",84,97,52,"Premier League single-season assist record (20, shared)"],
+    ["Youri Tielemans","CM",60,82,70],["Eden Hazard","LM",86,92,38],
+    ["Romelu Lukaku","ST",89,70,38,"Belgium's record international scorer"],
+    ["Dries Mertens","RM,ST",80,82,38],["Yannick Carrasco","LM",74,78,42]]},
+
+  { id: "den92", name: "Denmark", era: "1986–92", p: [
+    ["Peter Schmeichel","GK",16,46,92,"IFFHS World's Best Goalkeeper 1992 and 1993; Euro 1992 winner"],
+    ["John Sivebæk","RB",38,56,74],["Lars Olsen","CB",34,50,78],["Kent Nielsen","CB",36,50,78],
+    ["Henrik Andersen","LB",38,56,76],["Kim Vilfort","CM",58,72,68],["John Jensen","CM",42,68,78],
+    ["Michael Laudrup","CM,ST",82,94,38,"Named Denmark's best player of all time by the Danish FA"],
+    ["Brian Laudrup","LM,RM",82,86,40],["Jesper Olsen","LM",70,78,40],
+    ["Preben Elkjær","ST",87,76,36,"Ballon d'Or runner-up 1984 and third in 1986"],
+    ["Flemming Povlsen","ST,RM",74,70,42]]},
+
+  { id: "urs88", name: "Soviet Union", era: "1966–88", p: [
+    ["Lev Yashin","GK",16,48,96,"The only goalkeeper ever to win the Ballon d'Or (1963); IFFHS Goalkeeper of the Century"],
+    ["Rinat Dasayev","GK",16,42,88,"World Soccer Goalkeeper of the Year 1988"],
+    ["Vladimir Bessonov","RB,CM",48,70,78],["Oleg Kuznetsov","CB",40,60,82],["Sergei Baltacha","CB",36,54,78],
+    ["Anatoliy Demyanenko","LB",50,70,80],["Aleksandr Zavarov","CM",76,86,42],["Sergei Aleinikov","CM",48,76,76],
+    ["Gennadiy Litovchenko","CM",58,78,64],["Vasyl Rats","LM",60,72,64],
+    ["Oleh Blokhin","LM,ST",84,80,34,"Ballon d'Or 1975; Soviet record scorer and cap holder"],
+    ["Ihor Belanov","ST",82,74,34,"Ballon d'Or 1986"],["Oleh Protasov","ST",80,68,32]]},
+
+  { id: "sen22", name: "Senegal", era: "2002–22", p: [
+    ["Édouard Mendy","GK",16,42,87,"FIFA Best Goalkeeper 2021"],
+    ["Youssouf Sabaly","RB",40,60,74],["Kalidou Koulibaly","CB",44,62,89],["Abdou Diallo","CB",38,58,78],
+    ["Ferdinand Coly","LB",38,56,74],["Idrissa Gueye","CM",42,74,86],["Papa Bouba Diop","CM",54,68,78],
+    ["Khalilou Fadiga","CM,LM",70,80,42],["Ismaïla Sarr","RM",74,76,42],
+    ["Sadio Mané","LM,ST",88,86,44,"African Footballer of the Year 2019 and 2022; Ballon d'Or fourth in 2022"],
+    ["El Hadji Diouf","RM,ST",78,80,38,"African Footballer of the Year 2001 and 2002"]]},
+];
+
+var SLOTS = [
+  { role: "GK", band: "Goalkeeper", grp: "gk" },
+  { role: "LB", band: "Back four", grp: "def" },
+  { role: "CB", grp: "def" }, { role: "CB", grp: "def" }, { role: "RB", grp: "def" },
+  { role: "LM", band: "Midfield four", grp: "mid" },
+  { role: "CM", grp: "mid" }, { role: "CM", grp: "mid" }, { role: "RM", grp: "mid" },
+  { role: "ST", band: "Front two", grp: "fwd" }, { role: "ST", grp: "fwd" },
+];
+
+var STATIC = {
+  how: '<div class="kicker">Chase the impossible</div><h1>How to play</h1>' +
+    '<p>An unnamed XI won a full international 15–0. Your job is to build a side good enough to beat that.</p>' +
+    '<h2>Step by step</h2><ol>' +
+    '<li><b>Spin.</b> Each spin lands on one international squad from one era — Brazil 1970, Italy 2006, Nigeria 1994, and more.</li>' +
+    '<li><b>Draft a player</b> from that squad into an open slot he actually played in.</li>' +
+    '<li><b>Repeat for all eleven.</b> Two rerolls per game. If nobody on a squad fits an open slot, the respin is free.</li>' +
+    '<li><b>Play the match.</b> Ninety minutes, simulated minute by minute.</li></ol>' +
+    '<h2>The shape of a legal XI: 4-4-2, no one out of position</h2>' +
+    '<p>One goalkeeper, a back four, a midfield four, two strikers. A left-back can only fill a left-back slot. ' +
+    'Genuinely versatile players — Sergio Ramos at right-back or centre-back, Frank Rijkaard in midfield or ' +
+    'defence — carry both, because they really did play both.</p>' +
+    '<h2>Why the back five matters when you are the one chasing</h2>' +
+    '<p>Because the target is a <b>goal difference of +16</b>, not sixteen goals. Every goal you concede raises ' +
+    'the bar. Stack eleven forwards and you will lose 13–9. A monster front six with a soft back five is not a ' +
+    'great football team, and this game is built around drafting a complete one.</p>' +
+    '<h2>Classic and Expert</h2>' +
+    '<p><b>Classic</b> shows every rating as you draft. <b>Expert</b> shows only names and positions, so you draft ' +
+    'on football knowledge alone. Ratings are revealed at full time.</p>',
+
+  ratings: '<div class="kicker">Reading a player</div><h1>How ratings work</h1>' +
+    '<p>Every player carries three ratings out of 99.</p><table><tbody>' +
+    '<tr><td class="mono" style="width:42px;color:var(--acc)">ATT</td><td style="color:var(--dim)">Goal threat — finishing, movement, how often the ball ends up in the net.</td></tr>' +
+    '<tr><td class="mono" style="width:42px;color:var(--acc)">MID</td><td style="color:var(--dim)">Control and creation — passing, dribbling, how much of the game runs through him.</td></tr>' +
+    '<tr><td class="mono" style="width:42px;color:var(--acc)">DEF</td><td style="color:var(--dim)">What he stops — defending, positioning, and for keepers, shot-stopping.</td></tr>' +
+    '</tbody></table><h2>Colour tiers</h2><table><tbody>' +
+    '<tr><td class="mono g" style="width:78px">95+</td><td style="color:var(--dim)">All-time elite. Roughly a dozen players in the game.</td></tr>' +
+    '<tr><td class="mono pu" style="width:78px">90–94</td><td style="color:var(--dim)">World class.</td></tr>' +
+    '<tr><td class="mono gr" style="width:78px">85–89</td><td style="color:var(--dim)">Strong international quality.</td></tr>' +
+    '<tr><td class="mono wh" style="width:78px">80–84</td><td style="color:var(--dim)">Solid.</td></tr>' +
+    '<tr><td class="mono gy" style="width:78px">Below 80</td><td style="color:var(--dim)">A weak spot in that discipline.</td></tr>' +
+    '</tbody></table><h2>How a rating is set</h2>' +
+    '<p>Each rating starts from public record, in this order:</p><ol>' +
+    '<li><b>ATT</b> is anchored to international goals per cap, then adjusted for club scoring record and ' +
+    'tournament output. Gerd Müller\'s 68 goals in 62 caps and Puskás\'s 84 in 85 set the ceiling; Ronaldo\'s ' +
+    '62 in 98 and Batistuta\'s 54 in 78 sit just under it.</li>' +
+    '<li><b>MID</b> is anchored to Ballon d\'Or placings and equivalent playmaker recognition, since assists ' +
+    'and progressive passing were not recorded consistently before the 2000s.</li>' +
+    '<li><b>DEF</b> is anchored to individual defensive honours — Beckenbauer\'s two Ballon d\'Or, Cannavaro\'s ' +
+    '2006 win, Baresi\'s and Maldini\'s runner-up finishes — and for goalkeepers to IFFHS World\'s Best ' +
+    'Goalkeeper wins, Yashin Trophies and World Cup Golden Gloves.</li>' +
+    '<li><b>Era adjustment.</b> Scoring rates were higher in the 1950s and 60s and defences less organised, ' +
+    'so raw goals-per-game are read against the era, not across eras.</li></ol>' +
+    '<h2>Two things the record does not settle</h2>' +
+    '<p>The Ballon d\'Or was <b>Europe-only until 1995</b>, which is why Pelé, Maradona and Garrincha never won ' +
+    'one. For players outside Europe before 1995, South American and African Footballer of the Year, World Cup ' +
+    'Golden Ball and national scoring records do the same job.</p>' +
+    '<p>And no public record measures defensive work rate for a 1974 full-back. Beyond the anchors above, the ' +
+    'numbers are judgement calls placed on a common scale — informed by the record, not derived from it. The ' +
+    'marquee players carry their evidence on the full-time scorecard so you can argue with it.</p>',
+
+  sources: '<div class="kicker">Where the numbers come from</div><h1>Sources</h1>' +
+    '<h3 style="margin:0 0 4px">International goals and caps</h3>' +
+    '<p class="src" style="margin:0 0 16px">RSSSF (Rec.Sport.Soccer Statistics Foundation) player pages, via ' +
+    'Wikipedia\'s lists of men\'s footballers with 50+ international goals and 100+ international caps.</p>' +
+    '<h3 style="margin:0 0 4px">Ballon d\'Or</h3>' +
+    '<p class="src" style="margin:0 0 16px">France Football, with the winners list as published by UEFA. ' +
+    'Note: Europe-only until 1995.</p>' +
+    '<h3 style="margin:0 0 4px">Goalkeepers</h3>' +
+    '<p class="src" style="margin:0 0 16px">IFFHS World\'s Best Goalkeeper (annual since 1987), the Yashin ' +
+    'Trophy (France Football, since 2019) and the FIFA World Cup Golden Glove (since 1994).</p>' +
+    '<h3 style="margin:0 0 4px">Confederation awards</h3>' +
+    '<p class="src" style="margin:0 0 16px">South American Footballer of the Year (El País) and CAF / BBC ' +
+    'African Footballer of the Year, used for players ineligible for the Ballon d\'Or before 1995.</p>' +
+    '<h3 style="margin:0 0 4px">Tournament output</h3>' +
+    '<p class="src" style="margin:0 0 16px">FIFA World Cup Golden Ball and Golden Boot records.</p>' +
+    '<h2>What is not sourced</h2>' +
+    '<p>Anchors are documented; the space between them is not. There is no public dataset of defensive ' +
+    'contribution for a 1982 midfielder, so those numbers are placed by judgement on the same scale. Squad ' +
+    'membership reflects who played for that nation in that era, not a single tournament roster — the Soviet ' +
+    'Union group spans 1966 to 1988 so that Lev Yashin can appear at all.</p>' +
+    '<p>A production version should read international goals and caps from a live feed rather than a ' +
+    'hand-entered table, so the ratings update themselves and every number traces back to a row.</p>'
+};
+
+
+/* ---------- derived data ---------- */
+var ALL = [];
+SQUADS.forEach(function (s) {
+  s.p.forEach(function (a) {
+    ALL.push({ key: s.id + "|" + a[0], name: a[0], pos: a[1].split(","),
+      att: a[2], mid: a[3], def: a[4], ev: a[5] || null,
+      squad: s.id, team: s.name, era: s.era });
+  });
+});
+var BY_SQUAD = {};
+SQUADS.forEach(function (s) { BY_SQUAD[s.id] = ALL.filter(function (p) { return p.squad === s.id; }); });
+
+function tier(n) { return n >= 95 ? "g" : n >= 90 ? "pu" : n >= 85 ? "gr" : n >= 80 ? "wh" : "gy"; }
+function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+function avg(a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; }
+function grpOf(p) {
+  if (p.pos.indexOf("GK") > -1) return "gk";
+  if (p.pos.some(function (r) { return ["CB", "LB", "RB"].indexOf(r) > -1; })) return "def";
+  if (p.pos.some(function (r) { return ["CM", "LM", "RM"].indexOf(r) > -1; })) return "mid";
+  return "fwd";
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+
+function strengths(xi) {
+  if (xi.some(function (p) { return !p; })) return null;
+  var gk = xi[0], back = [xi[1], xi[2], xi[3], xi[4]], mids = [xi[5], xi[6], xi[7], xi[8]];
+  var wide = [xi[5], xi[8]], cms = [xi[6], xi[7]], sts = [xi[9], xi[10]];
+  var A = function (l, k) { return avg(l.map(function (p) { return p[k]; })); };
+  return {
+    attack: 0.42 * A(sts, "att") + 0.26 * A(wide, "att") + 0.18 * A(cms, "att")
+      + 0.09 * avg([xi[1].att, xi[4].att]) + 0.05 * avg([xi[2].att, xi[3].att]),
+    control: 0.50 * A(mids, "mid") + 0.22 * A(sts, "mid") + 0.20 * A(back, "mid") + 0.08 * gk.mid,
+    solidity: 0.46 * A(back, "def") + 0.26 * gk.def + 0.20 * A(mids, "def") + 0.08 * A(sts, "def")
+  };
+}
+
+var MISS = ["{p} cuts inside and drags it wide.", "{p} hits the bar. Inches.",
+  "The keeper turns {p}'s header over.", "{p} is clean through and puts it into the side netting.",
+  "{a} finds {p}, who snatches at the finish.", "{p} curls it past the far post."];
+var GOAL = ["GOAL. {p} finishes off {a}'s pass.", "GOAL. {p} lashes it in from the edge of the box.",
+  "GOAL. {a} slides it through and {p} does the rest.", "GOAL. {p} rises above everyone. Buried.",
+  "GOAL. {p} beats his man and roofs it.", "GOAL. {a} whips the cross in, {p} attacks it."];
+var AG = ["They break away. {d} cannot get across in time.", "Conceded from a corner. {d} lost his man.",
+  "They cut straight through the middle. {d} is left standing.", "Sloppy in possession, and punished."];
+
+function wpick(list, w) {
+  var t = w.reduce(function (s, x) { return s + x; }, 0), r = Math.random() * t;
+  for (var i = 0; i < list.length; i++) { r -= w[i]; if (r <= 0) return list[i]; }
+  return list[0];
+}
+function rand(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+function runMatch(xi, s) {
+  var T = 93;
+  var shots = clamp(9 + (s.control - 60) * 0.45 + (s.solidity - 60) * 0.14, 4, 34);
+  var conv = clamp(0.05 + (s.attack - 52) * 0.018, 0.03, 0.78);
+  var oShots = Math.max(2.5, 6 + (86 - s.solidity) * 0.45);
+  var oConv = clamp(0.05 + (84 - s.solidity) * 0.013, 0.02, 0.45);
+  var sc = [xi[9], xi[10], xi[5], xi[8], xi[6], xi[7], xi[1], xi[4], xi[2], xi[3]];
+  var sw = [1, 1, .62, .62, .3, .3, .1, .1, .09, .09].map(function (k, i) {
+    return k * Math.pow(sc[i].att / 60, 3.1); });
+  var cr = [xi[6], xi[7], xi[5], xi[8], xi[9], xi[10], xi[1], xi[4]];
+  var cw = cr.map(function (p) { return Math.pow(p.mid / 60, 2.8); });
+  var bk = [xi[1], xi[2], xi[3], xi[4], xi[0]];
+  var events = [], gf = 0, ga = 0;
+  for (var m = 1; m <= T; m++) {
+    if (Math.random() < shots / T) {
+      var p = wpick(sc, sw), a = wpick(cr, cw);
+      if (a === p) a = cr.filter(function (c) { return c !== p; })[0] || p;
+      var ok = Math.random() < conv; if (ok) gf++;
+      events.push({ m: m, kind: ok ? "goal" : "miss",
+        text: rand(ok ? GOAL : MISS).replace("{p}", p.name).replace("{a}", a.name), gf: gf, ga: ga });
+    }
+    if (Math.random() < oShots / T && Math.random() < oConv) {
+      ga++;
+      events.push({ m: m, kind: "ag", text: rand(AG).replace("{d}", rand(bk).name), gf: gf, ga: ga });
+    }
+  }
+  return { events: events, gf: gf, ga: ga };
+}
+
+/* ---------- the football ---------- */
+function pentagon(r, rot, cx, cy) {
+  cx = cx || 0; cy = cy || 0;
+  return [0, 1, 2, 3, 4].map(function (i) {
+    var a = ((rot + i * 72 - 90) * Math.PI) / 180;
+    return (cx + r * Math.cos(a)).toFixed(2) + "," + (cy + r * Math.sin(a)).toFixed(2);
+  }).join(" ");
+}
+function ballSVG() {
+  var dark = "#0B1030", seams = "", outers = "";
+  for (var i = 0; i < 5; i++) {
+    var a = ((i * 72 - 90) * Math.PI) / 180;
+    seams += '<line x1="' + (13 * Math.cos(a)).toFixed(2) + '" y1="' + (13 * Math.sin(a)).toFixed(2) +
+      '" x2="' + (47 * Math.cos(a)).toFixed(2) + '" y2="' + (47 * Math.sin(a)).toFixed(2) +
+      '" stroke="' + dark + '" stroke-width="2.4" stroke-linecap="round"/>';
+    var d = ((i * 72 - 90) * Math.PI) / 180;
+    outers += '<polygon points="' + pentagon(13, i * 72 + 36, 34 * Math.cos(d), 34 * Math.sin(d)) +
+      '" fill="' + dark + '" opacity=".92"/>';
+  }
+  return '<svg viewBox="-50 -50 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<defs><radialGradient id="fbsh" cx="34%" cy="28%" r="78%">' +
+    '<stop offset="0%" stop-color="#FFFFFF"/><stop offset="62%" stop-color="#EEF1FA"/>' +
+    '<stop offset="100%" stop-color="#AEB8D4"/></radialGradient></defs>' +
+    '<circle r="47" fill="url(#fbsh)" stroke="' + dark + '" stroke-width="2.5"/>' + seams +
+    '<polygon points="' + pentagon(15, 0) + '" fill="' + dark + '"/>' + outers +
+    '<ellipse cx="-15" cy="-22" rx="15" ry="10" fill="#fff" opacity=".5" transform="rotate(-24 -15 -22)"/></svg>';
+}
+
+/* ---------- state ---------- */
+var SL = SLOTS;
+var S = { tab: "play", phase: "intro", mode: "classic", xi: new Array(11).fill(null),
+  used: {}, spinning: false, reel: null, landed: null, pending: null, rerolls: 2,
+  msg: "", result: null, shown: [], min: 0, best: null, picks: [], hidden: 0 };
+
+try { var b = localStorage.getItem("fifteenNilBest"); if (b) S.best = JSON.parse(b); } catch (e) {}
+
+function openSlots() {
+  return SL.map(function (s, i) { return { role: s.role, i: i }; })
+           .filter(function (s) { return !S.xi[s.i]; });
+}
+function fits(p) {
+  return openSlots().filter(function (s) { return p.pos.indexOf(s.role) > -1; });
+}
+function playable(id) {
+  return BY_SQUAD[id].some(function (p) { return !S.used[p.key] && fits(p).length > 0; });
+}
+function refreshPicks() {
+  if (!S.landed) { S.picks = []; S.hidden = 0; return; }
+  S.picks = BY_SQUAD[S.landed.id].filter(function (p) { return !S.used[p.key] && fits(p).length > 0; });
+  S.hidden = BY_SQUAD[S.landed.id].length - S.picks.length;
+}
+
+/* ---------- views ---------- */
+var app = document.getElementById("app");
+var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function ratingCells(p) {
+  if (S.mode !== "classic") return "";
+  return '<span class="r ' + tier(p.att) + '">' + p.att + '</span>' +
+         '<span class="r ' + tier(p.mid) + '">' + p.mid + '</span>' +
+         '<span class="r ' + tier(p.def) + '">' + p.def + '</span>';
+}
+
+function xiBoard() {
+  var hi = S.pending ? S.pending.o.map(function (x) { return x.i; }) : [];
+  var h = '<div class="xi"><div class="xihead"><span class="pos"></span>' +
+    '<span class="nm" style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--grey);font-weight:700">Your XI</span>' +
+    '<span class="r mono">ATT</span><span class="r mono">MID</span><span class="r mono">DEF</span></div>';
+  SL.forEach(function (s, i) {
+    var p = S.xi[i];
+    if (s.band) h += '<div class="band"><span class="dot d-' + s.grp + '"></span>' + s.band + '</div>';
+    h += '<div class="sl' + (p ? "" : " empty") + (hi.indexOf(i) > -1 ? " hi" : "") + '">' +
+      '<span class="pos mono" style="color:' + (p ? "var(--acc)" : "var(--grey)") + '">' + s.role + '</span>' +
+      '<span class="nm">' + (p ? esc(p.name) + '<em>' + esc(p.team) + " " + esc(p.era) + '</em>' : "open") + '</span>' +
+      (p && S.mode === "classic" ? ratingCells(p)
+        : '<span class="r lbl">–</span><span class="r lbl">–</span><span class="r lbl">–</span>') + '</div>';
+  });
+  return h + '</div>';
+}
+
+function bars(s) {
+  var rows = [["Attack", s.attack, 50, 90, "var(--hot)"], ["Control", s.control, 58, 94, "var(--acc)"],
+    ["Solidity", s.solidity, 52, 88, "var(--ok)"]];
+  return rows.map(function (r) {
+    return '<div class="bar"><div class="hd"><span>' + r[0] + '</span><b class="mono">' +
+      Math.round(r[1]) + '</b></div><div class="tr"><div class="fl" style="width:' +
+      clamp(((r[1] - r[2]) / (r[3] - r[2])) * 100, 3, 100) + '%;background:' + r[4] + '"></div></div></div>';
+  }).join("");
+}
+
+function spinPanel() {
+  var str = strengths(S.xi);
+  var h = '<div class="card"><div class="spin"><div class="reel' + (S.spinning ? " blur" : "") + '" id="reel">' +
+    (S.reel ? esc(S.reel.name) + '<small>' + esc(S.reel.era) + '</small>'
+      : '<span style="color:var(--grey);font-weight:600;font-size:16px">Spin for a squad</span>') + '</div>';
+  if (S.spinning) h += '<div class="track"><span class="flyer" style="width:26px;height:26px">' + ballSVG() + '</span></div>';
+  if (!S.landed && !str) {
+    h += '<button class="ballbtn' + (S.spinning ? " rolling" : "") + '" data-act="spin" data-free="1"' +
+      (S.spinning ? " disabled" : "") + ' aria-label="Spin for a squad">' + ballSVG() + '</button>' +
+      '<div class="blbl">' + (S.spinning ? "Spinning" : "Spin") + '</div>';
+  }
+  h += '</div>';
+
+  if (S.landed && !str) {
+    if (S.msg) h += '<p style="font-size:13px">' + esc(S.msg) + '</p>';
+    if (S.pending) {
+      h += '<p style="font-size:13.5px"><b>' + esc(S.pending.p.name) +
+        '</b> fits more than one open slot. Where does he play?</p><div class="row" style="margin-top:0">' +
+        S.pending.o.map(function (o) {
+          return '<button class="btn sm" data-act="slot" data-i="' + o.i + '">' + o.role + '</button>';
+        }).join("") + '<button class="btn sm ghost" data-act="cancel">Back</button></div>';
+    } else if (S.picks.length) {
+      h += '<div class="list">';
+      if (S.mode === "classic") {
+        h += '<div class="rhead"><span class="sp"></span><span class="who">Fits your open slots</span>' +
+          '<span class="r mono">ATT</span><span class="r mono">MID</span><span class="r mono">DEF</span></div>';
+      }
+      S.picks.forEach(function (p, idx) {
+        h += '<button class="pl" data-act="pick" data-i="' + idx + '"><span class="dot d-' + grpOf(p) + '"></span>' +
+          '<span class="who"><b>' + esc(p.name) + '</b><span>' +
+          fits(p).map(function (s) { return s.role; }).join(" / ") + '</span></span>' + ratingCells(p) + '</button>';
+      });
+      if (S.hidden > 0) {
+        h += '<div class="hint">' + S.hidden + ' other ' + (S.hidden === 1 ? "player" : "players") +
+          ' in this squad ' + (S.hidden === 1 ? "does" : "do") + ' not fit an open slot.</div>';
+      }
+      h += '</div>';
+    }
+    var lock = S.spinning || (!S.msg && S.rerolls <= 0);
+    h += '<div class="row" style="margin-bottom:0"><button class="btn sm ghost" data-act="spin" data-free="' +
+      (S.msg ? "1" : "0") + '"' + (lock ? " disabled" : "") + '>' +
+      (S.msg ? "Spin again" : "Reroll (" + S.rerolls + ")") + '</button></div>';
+  }
+  return h + '</div>';
+}
+
+function viewIntro() {
+  return '<div class="kicker">The result nobody can explain</div><h1>Beat 15–0.</h1>' +
+    '<p>An unnamed XI put fifteen past a full national side and did not concede once. Spin for a legendary ' +
+    'international squad, draft a 4-4-2 under real position rules, and play your ninety minutes. Win the tie ' +
+    'by sixteen and you join <b>the 16 Club</b>.</p>' +
+    '<div class="card"><h3 style="margin:0 0 8px">Difficulty</h3><div class="row" style="margin:0 0 10px">' +
+    '<button class="btn sm' + (S.mode === "classic" ? "" : " ghost") + '" data-act="mode" data-v="classic">Classic</button>' +
+    '<button class="btn sm' + (S.mode === "expert" ? "" : " ghost") + '" data-act="mode" data-v="expert">Expert</button>' +
+    '</div><p style="margin:0;font-size:13px">' + (S.mode === "classic"
+      ? "Ratings are visible while you draft."
+      : "Names and positions only. Ratings revealed at full time.") + '</p></div>' +
+    '<div class="row"><button class="btn" data-act="start">Spin and draft</button></div>' +
+    (S.best ? '<p class="mono" style="font-size:12px">Your best: ' + S.best.gf + '–' + S.best.ga +
+      ', GD +' + S.best.gd + '</p>' : "");
+}
+
+function viewDraft() {
+  var filled = S.xi.filter(Boolean).length, str = strengths(S.xi);
+  return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:16px 0 14px;flex-wrap:wrap">' +
+    '<div><div class="kicker">' + (S.mode === "classic" ? "Classic draft" : "Expert draft") + '</div>' +
+    '<div style="font-size:clamp(19px,5.5vw,22px);font-weight:800;letter-spacing:-.02em">' + filled +
+    ' of 11 named</div></div><div class="mono" style="font-size:12px;color:var(--dim)">Rerolls ' +
+    S.rerolls + '</div></div><div class="grid"><div class="col-xi">' + xiBoard() +
+    (str ? '<div class="row"><button class="btn hot" data-act="kickoff">Kick off — 90 minutes</button></div>' : "") +
+    (str && S.mode === "classic" ? '<div class="card" style="margin-top:14px">' + bars(str) + '</div>' : "") +
+    '</div>' + (str ? "" : '<div class="col-pick">' + spinPanel() + '</div>') + '</div>';
+}
+
+function scoreBlock(gf, ga) {
+  return '<div class="sc"><div><b id="gf">' + gf + '</b><small>Your XI</small></div><i>–</i>' +
+    '<div><b id="ga">' + ga + '</b><small>Unknown XI</small></div></div>';
+}
+
+function viewMatch() {
+  var gf = S.shown.length ? S.shown[0].gf : 0, ga = S.shown.length ? S.shown[0].ga : 0;
+  return '<div class="card sb" style="margin-top:18px"><div class="mono" id="clock" style="font-size:13px;color:var(--acc)">' +
+    Math.min(S.min, 90) + '′' + (S.min > 90 ? " +" + (S.min - 90) : "") + '</div>' + scoreBlock(gf, ga) +
+    '<p style="font-size:13px;margin:0">Target: win by sixteen</p><div class="feed" id="feed">' + feedHTML() + '</div></div>';
+}
+
+function feedHTML() {
+  if (!S.shown.length) return '<div class="evt"><span class="m mono">0′</span><span>Kick off.</span></div>';
+  return S.shown.map(function (e) {
+    return '<div class="evt ' + e.kind + '"><span class="m mono">' + e.m + '′</span><span>' + esc(e.text) + '</span></div>';
+  }).join("");
+}
+
+function viewResult() {
+  var r = S.result, gd = r.gf - r.ga, won = gd >= 16;
+  var h = '<div class="card sb" style="margin-top:18px"><div class="kicker">Full time</div>' + scoreBlock(r.gf, r.ga) +
+    '<div style="font-size:22px;font-weight:800;color:' + (won ? "var(--ok)" : "var(--txt)") + ';margin:6px 0">' +
+    (won ? "You beat 15–0." : "Goal difference +" + gd + ".") + '</div>' +
+    '<p style="margin:0;font-size:13px">' + (won
+      ? "Sixteen clear. Whoever they were, they no longer hold the record."
+      : "You needed +16. " + (16 - gd) + " more and the record was yours.") + '</p>' +
+    (S.best ? '<p class="mono" style="font-size:12px;margin-top:8px">Best so far: GD +' + S.best.gd + '</p>' : "") +
+    '<div style="text-align:left;margin-top:18px">' + bars(r.str) + '</div>' +
+    '<div class="row" style="justify-content:center"><button class="btn" data-act="start">Draft another XI</button>' +
+    '<button class="btn ghost" data-act="home">Back</button></div></div>' +
+    '<table><thead><tr><th>Pos</th><th>Player</th><th class="n">ATT</th><th class="n">MID</th><th class="n">DEF</th></tr></thead><tbody>';
+  S.xi.forEach(function (p, i) {
+    h += '<tr><td class="mono" style="font-size:11px;color:var(--acc);width:34px">' + SL[i].role + '</td><td>' +
+      esc(p.name) + '<div style="font-size:11px;color:var(--grey)">' + esc(p.team) + ' ' + esc(p.era) + '</div>' +
+      (p.ev ? '<div style="font-size:11px;color:var(--dim);margin-top:3px">' + esc(p.ev) + '</div>' : "") +
+      '</td><td class="n ' + tier(p.att) + '">' + p.att + '</td><td class="n ' + tier(p.mid) + '">' + p.mid +
+      '</td><td class="n ' + tier(p.def) + '">' + p.def + '</td></tr>';
+  });
+  return h + '</tbody></table>';
+}
+
+/* ---------- render ---------- */
+function render() {
+  var tabs = [["play", "Play"], ["how", "How to play"], ["ratings", "Ratings"], ["sources", "Sources"]];
+  var body = "";
+  if (S.tab === "how") body = STATIC.how;
+  else if (S.tab === "ratings") body = STATIC.ratings;
+  else if (S.tab === "sources") body = STATIC.sources;
+  else body = S.phase === "intro" ? viewIntro()
+    : S.phase === "draft" ? viewDraft()
+    : S.phase === "match" ? viewMatch() : viewResult();
+
+  app.innerHTML =
+    '<div class="top"><div class="wrap"><div class="brand">15<span>/</span>0</div><div class="tabs">' +
+    tabs.map(function (t) {
+      return '<button data-act="tab" data-v="' + t[0] + '" data-on="' + (S.tab === t[0] ? 1 : 0) + '">' + t[1] + '</button>';
+    }).join("") + '</div></div></div><div class="wrap">' + body +
+    '<div class="foot">15/0 is a free, independent football game for entertainment. Not affiliated with FIFA, ' +
+    'UEFA, any confederation, federation, league, club or player. Ratings are era-adjusted judgements anchored ' +
+    'to the public records listed under Sources.</div></div>';
+}
+
+/* ---------- actions ---------- */
+function start() {
+  S.xi = new Array(11).fill(null); S.used = {}; S.rerolls = 2; S.landed = null; S.reel = null;
+  S.pending = null; S.msg = ""; S.result = null; S.shown = []; S.min = 0;
+  S.phase = "draft"; S.tab = "play"; refreshPicks(); render();
+}
+
+function land(sq) {
+  S.landed = sq; S.spinning = false;
+  refreshPicks();
+  S.msg = S.picks.length ? "" : "Nobody here fits an open slot. Spin again — this one is free.";
+  render();
+}
+
+function spin(free) {
+  if (S.spinning) return;
+  if (!free && S.landed) { if (S.rerolls <= 0) return; S.rerolls--; }
+  S.landed = null; S.pending = null; S.msg = ""; S.spinning = true;
+  var pool = SQUADS.filter(function (s) { return playable(s.id); });
+  var src = pool.length ? pool : SQUADS;
+  var target = src[Math.floor(Math.random() * src.length)];
+  if (reduced) { S.reel = target; land(target); return; }
+  render();
+  var n = 0, reel = document.getElementById("reel");
+  var iv = setInterval(function () {
+    n++;
+    var r = SQUADS[Math.floor(Math.random() * SQUADS.length)];
+    if (reel) reel.innerHTML = esc(r.name) + '<small>' + esc(r.era) + '</small>';
+    if (n > 17) { clearInterval(iv); S.reel = target; land(target); }
+  }, 70);
+}
+
+function place(p, i) {
+  S.xi[i] = p; S.used[p.key] = 1; S.pending = null; S.landed = null; S.msg = ""; S.picks = [];
+  render();
+}
+
+function kickoff() {
+  var s = strengths(S.xi), r = runMatch(S.xi, s);
+  r.str = s; S.result = r; S.shown = []; S.min = 0; S.phase = "match"; render();
+  var m = 0;
+  var iv = setInterval(function () {
+    m++; S.min = m;
+    var ev = r.events.filter(function (x) { return x.m === m; });
+    if (ev.length) S.shown = ev.concat(S.shown).slice(0, 9);
+    var c = document.getElementById("clock"), f = document.getElementById("feed"),
+        gf = document.getElementById("gf"), ga = document.getElementById("ga");
+    if (c) c.textContent = Math.min(m, 90) + "′" + (m > 90 ? " +" + (m - 90) : "");
+    if (f && ev.length) f.innerHTML = feedHTML();
+    if (gf && S.shown.length) { gf.textContent = S.shown[0].gf; ga.textContent = S.shown[0].ga; }
+    if (m >= 93) {
+      clearInterval(iv);
+      setTimeout(function () {
+        S.phase = "result";
+        var gd = r.gf - r.ga;
+        if (!S.best || gd > S.best.gd) {
+          S.best = { gd: gd, gf: r.gf, ga: r.ga };
+          try { localStorage.setItem("fifteenNilBest", JSON.stringify(S.best)); } catch (e) {}
+        }
+        render();
+      }, 850);
+    }
+  }, 76);
+}
+
+app.addEventListener("click", function (e) {
+  var el = e.target.closest("[data-act]");
+  if (!el || el.disabled) return;
+  var act = el.getAttribute("data-act");
+  if (act === "tab") { S.tab = el.getAttribute("data-v"); render(); window.scrollTo(0, 0); }
+  else if (act === "mode") { S.mode = el.getAttribute("data-v"); render(); }
+  else if (act === "start") start();
+  else if (act === "home") { S.phase = "intro"; render(); }
+  else if (act === "spin") spin(el.getAttribute("data-free") === "1");
+  else if (act === "kickoff") kickoff();
+  else if (act === "cancel") { S.pending = null; render(); }
+  else if (act === "slot") place(S.pending.p, parseInt(el.getAttribute("data-i"), 10));
+  else if (act === "pick") {
+    var p = S.picks[parseInt(el.getAttribute("data-i"), 10)], o = fits(p);
+    if (o.length === 1) place(p, o[0].i); else { S.pending = { p: p, o: o }; render(); }
+  }
+});
+
+render();
+
+})();
+</script>
+</body>
+</html>
