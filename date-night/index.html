@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Will You Go On A Date With Me?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Karla:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2A1A2E;
+    --ink-soft:#6E5568;
+    --line:#E6D6DE;
+    --paper:#FFFCF8;
+    --dusk:#EFE3F2;
+    --peach:#FFDCC4;
+    --marigold:#E07A1F;
+    --marigold-dark:#C0640F;
+    --rose:#A82B4E;
+    --shadow: 0 30px 60px -30px rgba(42,26,46,.45);
+    --r: 22px;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100dvh;
+    font-family:"Karla",system-ui,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 700px at 80% -10%, rgba(255,255,255,.85), transparent 60%),
+      linear-gradient(168deg, var(--dusk) 0%, #F8E7EB 46%, var(--peach) 100%);
+    background-attachment:fixed;
+    display:flex; flex-direction:column;
+    padding:22px 18px 34px;
+    overflow-x:hidden;
+  }
+
+  /* ---------- funnel rail ---------- */
+  .rail{
+    width:100%; max-width:760px; margin:0 auto 26px;
+    display:flex; gap:6px; align-items:stretch; justify-content:center;
+  }
+  .stage-tab{
+    flex:1 1 0; min-width:0;
+    padding:9px 6px 8px;
+    text-align:center;
+    font-family:"IBM Plex Mono",monospace;
+    font-size:10px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--ink-soft);
+    background:rgba(255,255,255,.5);
+    border:1px solid rgba(255,255,255,.7);
+    border-radius:999px;
+    transition:background .45s ease, color .45s ease, transform .45s ease;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  /* the rail narrows like a funnel — stage 3 is the smallest cohort */
+  .stage-tab:nth-child(1){flex-grow:1.5}
+  .stage-tab:nth-child(2){flex-grow:1.15}
+  .stage-tab:nth-child(3){flex-grow:.85}
+  .stage-tab.is-live{
+    background:var(--ink); color:#FFF3E6; border-color:var(--ink);
+  }
+  .stage-tab.is-done{
+    background:rgba(224,122,31,.16); color:var(--marigold-dark); border-color:rgba(224,122,31,.3);
+  }
+
+  /* ---------- card ---------- */
+  main{flex:1; display:flex; align-items:center; justify-content:center; width:100%}
+  .card{
+    display:none;
+    width:100%; max-width:640px;
+    background:var(--paper);
+    border:1px solid rgba(42,26,46,.07);
+    border-radius:var(--r);
+    box-shadow:var(--shadow);
+    padding:38px 34px 32px;
+    position:relative;
+  }
+  .card.is-live{display:block; animation:rise .5s cubic-bezier(.2,.7,.3,1) both}
+  @keyframes rise{from{opacity:0; transform:translateY(14px) scale(.985)} to{opacity:1; transform:none}}
+
+  .eyebrow{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:10.5px; letter-spacing:.22em; text-transform:uppercase;
+    color:var(--rose); text-align:center; margin:0 0 16px;
+  }
+  h1{
+    font-family:"Fraunces",Georgia,serif;
+    font-weight:800; font-size:clamp(31px,7vw,50px); line-height:1.02;
+    letter-spacing:-.02em; text-align:center; margin:0 0 12px;
+  }
+  h1 em{font-style:italic; font-weight:400; color:var(--rose)}
+  .sub{
+    text-align:center; color:var(--ink-soft); font-size:15.5px; line-height:1.5;
+    margin:0 auto 26px; max-width:44ch;
+  }
+
+  /* ---------- chai (the "me waiting" bit) ---------- */
+  .chai{width:118px; margin:6px auto 8px; position:relative}
+  .cup{
+    height:62px; border-radius:6px 6px 30px 30px;
+    background:linear-gradient(180deg,#FFF 0%,#F6E7DC 100%);
+    border:2.5px solid var(--ink); position:relative;
+  }
+  .cup::after{
+    content:""; position:absolute; right:-24px; top:12px; width:26px; height:26px;
+    border:2.5px solid var(--ink); border-left:none; border-radius:0 30px 30px 0;
+  }
+  .tea{position:absolute; inset:4px 4px auto; height:10px; border-radius:4px; background:var(--marigold)}
+  .steam{position:absolute; top:-26px; left:0; right:0; height:26px; display:flex; justify-content:center; gap:13px}
+  .steam span{
+    display:block; width:2.5px; height:20px; border-radius:2px; background:rgba(42,26,46,.28);
+    animation:steam 2.6s ease-in-out infinite;
+  }
+  .steam span:nth-child(2){animation-delay:.5s}
+  .steam span:nth-child(3){animation-delay:1s}
+  @keyframes steam{0%{opacity:0; transform:translateY(6px) scaleY(.6)}40%{opacity:1}100%{opacity:0; transform:translateY(-10px) scaleY(1.1)}}
+  .chai-cap{
+    font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:.1em;
+    text-transform:uppercase; color:var(--ink-soft); text-align:center; margin:14px 0 26px;
+  }
+
+  /* ---------- fields ---------- */
+  .field{margin-bottom:18px}
+  .label{
+    font-family:"IBM Plex Mono",monospace; font-size:10px; letter-spacing:.2em;
+    text-transform:uppercase; color:var(--ink-soft); display:block; margin-bottom:7px;
+  }
+  input[type="date"],input[type="time"],select{
+    width:100%; font-family:"Karla",sans-serif; font-size:16px; color:var(--ink);
+    padding:14px 15px; border:1.5px solid var(--line); border-radius:14px;
+    background:#FFF; appearance:none;
+  }
+  select{
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9'><path d='M1 1l6 6 6-6' fill='none' stroke='%236E5568' stroke-width='2' stroke-linecap='round'/></svg>");
+    background-repeat:no-repeat; background-position:right 16px center;
+    padding-right:42px;
+  }
+  input:focus,select:focus,button:focus-visible{outline:2.5px solid var(--marigold); outline-offset:2px}
+  input:focus,select:focus{border-color:var(--marigold)}
+
+  /* ---------- food grid ---------- */
+  .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-bottom:26px}
+  .tile{
+    font-family:"Karla",sans-serif; font-size:13.5px; font-weight:500; color:var(--ink);
+    background:#FFF; border:1.5px solid var(--line); border-radius:14px;
+    padding:13px 6px 11px; cursor:pointer; text-align:center; line-height:1.25;
+    transition:transform .18s ease, border-color .18s ease, background .18s ease;
+  }
+  .tile span{display:block; font-size:19px; margin-bottom:5px}
+  .tile:hover{transform:translateY(-2px); border-color:rgba(224,122,31,.55)}
+  .tile.is-picked{background:var(--rose); border-color:var(--rose); color:#FFF4F6}
+
+  /* ---------- buttons ---------- */
+  .actions{display:flex; gap:11px; align-items:center; justify-content:center; flex-wrap:wrap; margin-top:4px}
+  .btn{
+    font-family:"Karla",sans-serif; font-size:16px; font-weight:700; letter-spacing:.01em;
+    border-radius:999px; padding:15px 30px; cursor:pointer; border:1.5px solid transparent;
+    transition:transform .18s ease, box-shadow .18s ease, background .18s ease;
+  }
+  .btn-primary{
+    background:var(--rose); color:#FFF6F8; flex:1 1 260px;
+    box-shadow:0 12px 24px -12px rgba(168,43,78,.85);
+  }
+  .btn-primary:hover{transform:translateY(-2px); background:#93213F}
+  .btn-ghost{background:#FFF; color:var(--ink-soft); border-color:var(--line)}
+  .btn-ghost:hover{border-color:var(--ink-soft)}
+  .btn-back{
+    background:none; border:none; color:var(--ink-soft); font-family:"Karla",sans-serif;
+    font-size:14px; cursor:pointer; padding:14px 12px;
+  }
+  .btn-back:hover{color:var(--ink)}
+  #dodge{position:relative; transition:transform .28s cubic-bezier(.2,.8,.3,1)}
+  .whisper{
+    text-align:center; font-family:"IBM Plex Mono",monospace; font-size:11px;
+    letter-spacing:.08em; color:var(--marigold-dark); margin:16px 0 0; min-height:15px;
+  }
+
+  /* ---------- receipt ---------- */
+  .receipt{
+    border:1.5px dashed var(--line); border-radius:16px; padding:20px 20px 8px; margin:6px 0 20px;
+    background:linear-gradient(180deg,#FFF 0%,#FFF9F2 100%);
+  }
+  .row{display:flex; justify-content:space-between; gap:14px; align-items:baseline; padding:9px 0; border-bottom:1px solid rgba(42,26,46,.07)}
+  .row:last-child{border-bottom:none}
+  .row dt{
+    font-family:"IBM Plex Mono",monospace; font-size:10px; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--ink-soft); margin:0;
+  }
+  .row dd{margin:0; font-size:16px; font-weight:700; text-align:right; font-family:"Fraunces",serif}
+  .metrics{
+    font-family:"IBM Plex Mono",monospace; font-size:11.5px; line-height:1.85;
+    background:var(--ink); color:#F3E4D8; border-radius:16px; padding:16px 18px; margin-bottom:20px;
+  }
+  .metrics b{color:var(--peach); font-weight:500; float:right}
+  .metrics .cap{color:rgba(243,228,216,.55); letter-spacing:.16em; font-size:9.5px; text-transform:uppercase; display:block; margin-bottom:8px}
+  .closer{text-align:center; font-family:"Fraunces",serif; font-size:17px; line-height:1.45; color:var(--ink); margin:0 0 22px}
+
+  footer{
+    text-align:center; margin-top:26px;
+    font-family:"IBM Plex Mono",monospace; font-size:10px; letter-spacing:.16em;
+    text-transform:uppercase; color:rgba(42,26,46,.42);
+  }
+
+  /* ---------- petals ---------- */
+  #petals{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:5}
+  .petal{
+    position:absolute; top:-24px; width:11px; height:8px; border-radius:60% 40% 55% 45%;
+    opacity:.9; animation:fall linear forwards;
+  }
+  @keyframes fall{to{transform:translateY(105vh) rotate(560deg); opacity:0}}
+
+  @media (max-width:520px){
+    .card{padding:30px 20px 26px; border-radius:20px}
+    .grid{gap:7px}
+    .tile{font-size:12.5px; padding:11px 3px 9px}
+    .stage-tab{font-size:9px; letter-spacing:.08em}
+    .btn{padding:14px 22px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+
+<div id="petals" aria-hidden="true"></div>
+
+<nav class="rail" aria-label="Progress">
+  <div class="stage-tab is-live" data-tab="0">The ask</div>
+  <div class="stage-tab" data-tab="1">The when</div>
+  <div class="stage-tab" data-tab="2">The what</div>
+</nav>
+
+<main>
+
+  <!-- ============ 0 : THE ASK ============ -->
+  <section class="card is-live" data-step="0" aria-label="The question">
+    <p class="eyebrow">A small question</p>
+    <h1>Will you go on a date with <em>me</em>?</h1>
+    <p class="sub">Shiromi — take your time. There is genuinely only one right answer here.</p>
+
+    <div class="chai" aria-hidden="true">
+      <div class="steam"><span></span><span></span><span></span></div>
+      <div class="cup"><div class="tea"></div></div>
+    </div>
+    <p class="chai-cap">Me, waiting for you to press yes</p>
+
+    <div class="actions">
+      <button class="btn btn-primary" data-go="1">Yes, obviously</button>
+      <button class="btn btn-ghost" id="dodge" type="button">Let me think</button>
+    </div>
+    <p class="whisper" id="whisper" role="status"></p>
+  </section>
+
+  <!-- ============ 1 : THE WHEN ============ -->
+  <section class="card" data-step="1" aria-label="Pick a date and time">
+    <p class="eyebrow">Step 1 of 2</p>
+    <h1>When works for <em>you</em>?</h1>
+    <p class="sub">Pick a day, a time and a plan. I'll handle the rest.</p>
+
+    <div class="field">
+      <label class="label" for="d">Date</label>
+      <input type="date" id="d" />
+    </div>
+    <div class="field">
+      <label class="label" for="t">Time</label>
+      <input type="time" id="t" value="19:00" />
+    </div>
+    <div class="field">
+      <label class="label" for="p">The plan</label>
+      <select id="p">
+        <option>Long drive, no destination</option>
+        <option>Sunder Nursery, slow walk</option>
+        <option>Champa Gali — coffee and a bookstore</option>
+        <option>Dinner and a movie</option>
+        <option>Arcade night</option>
+        <option>Whiskey and records at home</option>
+        <option>Surprise me</option>
+      </select>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" data-go="2">Next: the food →</button>
+    </div>
+  </section>
+
+  <!-- ============ 2 : THE WHAT ============ -->
+  <section class="card" data-step="2" aria-label="Pick the food">
+    <p class="eyebrow">Step 2 of 2</p>
+    <h1>What should we <em>eat</em>?</h1>
+    <p class="sub">The most important decision of the night. Choose wisely.</p>
+
+    <div class="grid" id="foods" role="group" aria-label="Cuisine">
+      <button class="tile is-picked" type="button"><span>🍝</span>Italian</button>
+      <button class="tile" type="button"><span>🍜</span>Ramen</button>
+      <button class="tile" type="button"><span>🍕</span>Pizza</button>
+      <button class="tile" type="button"><span>🍛</span>Biryani</button>
+      <button class="tile" type="button"><span>🍣</span>Sushi</button>
+      <button class="tile" type="button"><span>🥘</span>Thai</button>
+      <button class="tile" type="button"><span>🫓</span>Chaat crawl</button>
+      <button class="tile" type="button"><span>🍰</span>Dessert first</button>
+      <button class="tile" type="button"><span>💕</span>You pick</button>
+    </div>
+
+    <div class="actions">
+      <button class="btn-back" data-go="1">← Back</button>
+      <button class="btn btn-primary" data-go="3">It's a date ♥</button>
+    </div>
+  </section>
+
+  <!-- ============ 3 : THE REPORT ============ -->
+  <section class="card" data-step="3" aria-label="Confirmed">
+    <p class="eyebrow">Confirmed</p>
+    <h1>It's a <em>date</em>.</h1>
+    <p class="sub">Locked in. Nothing to prepare, nothing to hold space for.</p>
+
+    <dl class="receipt">
+      <div class="row"><dt>Day</dt><dd id="r-date">—</dd></div>
+      <div class="row"><dt>Time</dt><dd id="r-time">—</dd></div>
+      <div class="row"><dt>Plan</dt><dd id="r-plan">—</dd></div>
+      <div class="row"><dt>Food</dt><dd id="r-food">—</dd></div>
+      <div class="row"><dt>Company</dt><dd>Non-negotiable</dd></div>
+    </dl>
+
+    <div class="metrics" aria-label="Funnel report">
+      <span class="cap">Funnel report — cohort of one</span>
+      Impressions <b>1</b><br>
+      Qualified lead <b>1</b><br>
+      Click-through rate <b>100%</b><br>
+      Churn risk <b>nil</b><br>
+      Lifetime value <b>incalculable</b>
+    </div>
+
+    <p class="closer">No processing required tonight.<br>Just dinner, and you.</p>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="ics">Add to calendar</button>
+      <button class="btn btn-ghost" id="wa">Send on WhatsApp</button>
+    </div>
+    <p class="whisper"><button class="btn-back" data-go="1" style="font-size:11px;letter-spacing:.08em">change something</button></p>
+  </section>
+
+</main>
+
+<footer>Built in Gurugram · for her</footer>
+
+<script>
+(function(){
+  var cards = document.querySelectorAll('.card');
+  var tabs  = document.querySelectorAll('.stage-tab');
+  var state = { date:'', time:'19:00', plan:'', food:'Italian' };
+
+  /* default to the coming Saturday */
+  var d = new Date();
+  d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7 || 7));
+  var iso = d.toISOString().slice(0,10);
+  document.getElementById('d').value = iso;
+  state.date = iso;
+
+  function petals(n){
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var box = document.getElementById('petals');
+    var colors = ['#E07A1F','#F2A65A','#A82B4E','#FFDCC4','#D6567A'];
+    for (var i=0;i<n;i++){
+      var p = document.createElement('div');
+      p.className = 'petal';
+      p.style.left = (Math.random()*100) + 'vw';
+      p.style.background = colors[i % colors.length];
+      p.style.animationDuration = (2.4 + Math.random()*2.2) + 's';
+      p.style.animationDelay = (Math.random()*.5) + 's';
+      p.style.transform = 'rotate(' + (Math.random()*360) + 'deg)';
+      box.appendChild(p);
+      setTimeout((function(el){ return function(){ el.remove(); }; })(p), 5200);
+    }
+  }
+
+  function show(n){
+    cards.forEach(function(c){ c.classList.toggle('is-live', +c.dataset.step === n); });
+    tabs.forEach(function(t){
+      var i = +t.dataset.tab;
+      t.classList.toggle('is-live', i === Math.min(n,2));
+      t.classList.toggle('is-done', i < n);
+    });
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  function collect(){
+    state.date = document.getElementById('d').value;
+    state.time = document.getElementById('t').value;
+    state.plan = document.getElementById('p').value;
+  }
+
+  function pretty(){
+    var parts = state.date.split('-');
+    var dt = new Date(+parts[0], +parts[1]-1, +parts[2]);
+    document.getElementById('r-date').textContent =
+      dt.toLocaleDateString('en-IN',{weekday:'long', day:'numeric', month:'long'});
+    var h = +state.time.split(':')[0], m = state.time.split(':')[1];
+    var ap = h >= 12 ? 'PM' : 'AM'; var hh = (h % 12) || 12;
+    document.getElementById('r-time').textContent = hh + ':' + m + ' ' + ap;
+    document.getElementById('r-plan').textContent = state.plan;
+    document.getElementById('r-food').textContent = state.food;
+  }
+
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('[data-go]');
+    if (!b) return;
+    var n = +b.dataset.go;
+    collect();
+    if (n === 3){ pretty(); petals(60); } else if (n > 0){ petals(18); }
+    show(n);
+  });
+
+  /* food tiles */
+  document.getElementById('foods').addEventListener('click', function(e){
+    var t = e.target.closest('.tile');
+    if (!t) return;
+    this.querySelectorAll('.tile').forEach(function(x){ x.classList.remove('is-picked'); });
+    t.classList.add('is-picked');
+    state.food = t.textContent.trim();
+  });
+
+  /* the button that doesn't want to be pressed */
+  var dodge = document.getElementById('dodge'), whisper = document.getElementById('whisper'), n = 0;
+  var lines = ['not that one.', 'still not that one.', 'the other button is right there.', 'ok fine, it stopped running.'];
+  dodge.addEventListener('mouseenter', function(){
+    if (n > 3) return;
+    var x = (Math.random()*140 - 70), y = (Math.random()*50 - 25);
+    dodge.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    whisper.textContent = lines[Math.min(n,3)];
+    n++;
+  });
+  dodge.addEventListener('click', function(){
+    whisper.textContent = 'that was never one of the options.';
+  });
+
+  /* calendar file */
+  document.getElementById('ics').addEventListener('click', function(){
+    var s = state.date.replace(/-/g,'') + 'T' + state.time.replace(':','') + '00';
+    var eh = String(+state.time.split(':')[0] + 3).padStart(2,'0');
+    var e = state.date.replace(/-/g,'') + 'T' + eh + state.time.split(':')[1] + '00';
+    var ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//date//EN','BEGIN:VEVENT',
+      'DTSTART:' + s, 'DTEND:' + e,
+      'SUMMARY:Date night — ' + state.plan,
+      'DESCRIPTION:Food: ' + state.food,
+      'END:VEVENT','END:VCALENDAR'].join('\r\n');
+    var url = URL.createObjectURL(new Blob([ics], {type:'text/calendar'}));
+    var a = document.createElement('a');
+    a.href = url; a.download = 'date-night.ics'; a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  /* whatsapp */
+  document.getElementById('wa').addEventListener('click', function(){
+    var msg = 'It\'s a date ♥\n' + document.getElementById('r-date').textContent +
+      ', ' + document.getElementById('r-time').textContent +
+      '\n' + state.plan + '\n' + state.food;
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  });
+})();
+</script>
+</body>
+</html>
