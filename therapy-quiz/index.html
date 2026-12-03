@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How are you, really? — The Social Therapist</title>
+<meta name="description" content="A gentle two-minute check-in from The Social Therapist to help you notice how you've been doing — and whether talking to someone might help." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Mulish:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAF5F1;        /* warm blush paper */
+    --shell:#F1E8E1;        /* soft sand card */
+    --shell-line:#E7DAD0;   /* hairline */
+    --ink:#34303A;          /* aubergine ink */
+    --muted:#897F88;        /* mauve-grey secondary */
+    --sage:#7E9C8F;         /* calm primary */
+    --sage-deep:#5C796C;    /* hover / active */
+    --rose:#E2B4AC;         /* warm accent */
+    --rose-soft:#F3DAD3;
+    --focus:#3C6A57;
+    --radius:20px;
+    --maxw:640px;
+    --ease:cubic-bezier(.22,.61,.36,1);
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Mulish",system-ui,-apple-system,sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    position:relative;
+    overflow-x:hidden;
+  }
+  /* ambient warmth, very soft */
+  body::before{
+    content:"";
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(60vw 60vw at 12% -8%, rgba(126,156,143,.16), transparent 60%),
+      radial-gradient(55vw 55vw at 92% 108%, rgba(226,180,172,.20), transparent 60%);
+  }
+
+  .wrap{
+    position:relative; z-index:1;
+    max-width:var(--maxw);
+    margin:0 auto;
+    padding:28px 22px 56px;
+    min-height:100vh;
+    display:flex; flex-direction:column;
+  }
+
+  /* ---- top bar ---- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+  .brand-mark{
+    width:34px;height:34px;border-radius:50%;
+    background:radial-gradient(circle at 32% 30%, var(--rose) 0%, var(--sage) 78%);
+    flex:0 0 auto;
+  }
+  .brand-name{font-weight:700;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
+  .brand-name span{display:block;font-weight:500;text-transform:none;letter-spacing:0;font-size:.72rem;color:var(--muted)}
+  .crisis-link{
+    font-size:.74rem;color:var(--muted);text-decoration:none;border-bottom:1px solid transparent;white-space:nowrap;
+  }
+  .crisis-link:hover{color:var(--ink);border-bottom-color:var(--rose)}
+
+  /* ---- breathing progress ---- */
+  .progress{margin:6px 0 30px;opacity:0;transition:opacity .5s var(--ease)}
+  .progress.show{opacity:1}
+  .progress-track{height:8px;border-radius:99px;background:var(--shell);position:relative;overflow:visible}
+  .progress-fill{
+    height:100%;border-radius:99px;width:0%;
+    background:linear-gradient(90deg,var(--sage),var(--rose));
+    transition:width .6s var(--ease);position:relative;
+  }
+  .breath-dot{
+    position:absolute;right:-5px;top:50%;width:14px;height:14px;border-radius:50%;
+    transform:translateY(-50%);background:var(--rose);
+    box-shadow:0 0 0 5px rgba(226,180,172,.28);
+    animation:breathe 4.2s var(--ease) infinite;
+  }
+  @keyframes breathe{0%,100%{transform:translateY(-50%) scale(1)}50%{transform:translateY(-50%) scale(1.28)}}
+  .progress-label{margin-top:10px;font-size:.76rem;color:var(--muted);letter-spacing:.02em}
+
+  /* ---- panels / transitions ---- */
+  .stage{flex:1;display:flex;flex-direction:column;justify-content:center}
+  .panel{display:none}
+  .panel.active{display:block;animation:rise .5s var(--ease) both}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  .eyebrow{
+    font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;color:var(--sage-deep);
+    font-weight:600;margin:0 0 16px;
+  }
+  h1{
+    font-family:"Fraunces",Georgia,serif;font-weight:500;font-optical-sizing:auto;
+    font-size:clamp(2.1rem,7vw,3rem);line-height:1.08;letter-spacing:-.01em;margin:0 0 18px;
+  }
+  .lede{font-size:1.06rem;color:#4f4956;margin:0 0 22px;max-width:34em}
+  .fineprint{font-size:.82rem;color:var(--muted);margin:0 0 28px}
+  .fineprint b{color:var(--ink);font-weight:600}
+
+  /* ---- buttons ---- */
+  .btn{
+    appearance:none;border:none;cursor:pointer;font-family:inherit;
+    font-size:1rem;font-weight:600;border-radius:99px;padding:15px 30px;
+    transition:transform .18s var(--ease),background .2s,box-shadow .2s;
+  }
+  .btn-primary{background:var(--sage);color:#fff;box-shadow:0 8px 22px -10px rgba(92,121,108,.7)}
+  .btn-primary:hover{background:var(--sage-deep);transform:translateY(-2px)}
+  .btn-ghost{background:transparent;color:var(--sage-deep);padding:13px 8px;font-weight:600}
+  .btn-ghost:hover{color:var(--ink)}
+  .btn-link{background:none;border:none;color:var(--muted);font:inherit;cursor:pointer;font-size:.86rem;padding:6px 0}
+  .btn-link:hover{color:var(--ink)}
+  a.btn{text-decoration:none;display:inline-block}
+
+  /* ---- question ---- */
+  .q-context{font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:var(--sage-deep);font-weight:600;margin:0 0 12px}
+  .q-text{
+    font-family:"Fraunces",Georgia,serif;font-weight:500;font-optical-sizing:auto;
+    font-size:clamp(1.5rem,5.2vw,2.05rem);line-height:1.2;margin:0 0 26px;letter-spacing:-.005em;
+  }
+  .options{display:flex;flex-direction:column;gap:11px;margin:0 0 26px}
+  .opt{
+    text-align:left;width:100%;background:#fff;border:1.5px solid var(--shell-line);
+    border-radius:16px;padding:16px 18px;cursor:pointer;font:inherit;font-size:1rem;color:var(--ink);
+    display:flex;align-items:center;gap:14px;
+    transition:border-color .18s,background .18s,transform .12s var(--ease);
+  }
+  .opt:hover{border-color:var(--sage);transform:translateX(3px)}
+  .opt .tick{
+    width:22px;height:22px;border-radius:50%;border:2px solid var(--shell-line);flex:0 0 auto;
+    transition:border-color .18s,background .18s;position:relative;
+  }
+  .opt.selected{border-color:var(--sage);background:#F3F7F4}
+  .opt.selected .tick{border-color:var(--sage);background:var(--sage)}
+  .opt.selected .tick::after{content:"";position:absolute;inset:5px;border-radius:50%;background:#fff}
+  .nav-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+  /* ---- result ---- */
+  .result-badge{
+    display:inline-flex;align-items:center;gap:9px;background:var(--rose-soft);color:#9a5247;
+    font-size:.78rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+    padding:7px 15px;border-radius:99px;margin:0 0 18px;
+  }
+  .result-badge .pip{width:9px;height:9px;border-radius:50%;background:var(--rose)}
+  .result-body{font-size:1.06rem;color:#4f4956;margin:0 0 14px}
+  .meter{height:10px;border-radius:99px;background:var(--shell);overflow:hidden;margin:22px 0 6px}
+  .meter-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--sage),var(--rose));width:0;transition:width 1s var(--ease)}
+  .meter-scale{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-bottom:26px}
+
+  .cta-card{
+    background:var(--shell);border:1px solid var(--shell-line);border-radius:var(--radius);
+    padding:24px 22px;margin:8px 0 18px;
+  }
+  .cta-card h3{font-family:"Fraunces",serif;font-weight:500;font-size:1.35rem;margin:0 0 8px}
+  .cta-card p{margin:0 0 18px;color:#4f4956;font-size:.97rem}
+  .cta-actions{display:flex;flex-wrap:wrap;gap:10px}
+
+  /* reach-out form */
+  .reach{margin:8px 0 12px}
+  .reach summary{
+    cursor:pointer;list-style:none;font-weight:600;color:var(--sage-deep);font-size:.95rem;
+    padding:10px 0;display:flex;align-items:center;gap:8px;
+  }
+  .reach summary::-webkit-details-marker{display:none}
+  .reach summary .chev{transition:transform .25s var(--ease)}
+  .reach[open] summary .chev{transform:rotate(90deg)}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+  .field label{font-size:.82rem;font-weight:600;color:var(--ink)}
+  .field input{
+    font:inherit;padding:12px 14px;border-radius:12px;border:1.5px solid var(--shell-line);
+    background:#fff;color:var(--ink);
+  }
+  .field input:focus{outline:none;border-color:var(--sage);box-shadow:0 0 0 3px rgba(126,156,143,.18)}
+  .consent{display:flex;align-items:flex-start;gap:10px;font-size:.84rem;color:var(--muted);margin-bottom:16px}
+  .consent input{margin-top:3px}
+
+  .disclaimer{font-size:.82rem;color:var(--muted);border-top:1px solid var(--shell-line);padding-top:18px;margin-top:8px}
+
+  /* crisis sheet */
+  .sheet-backdrop{
+    position:fixed;inset:0;z-index:50;background:rgba(52,48,58,.42);
+    display:none;align-items:flex-end;justify-content:center;padding:16px;
+  }
+  .sheet-backdrop.show{display:flex;animation:fade .25s ease both}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .sheet{
+    background:var(--paper);border-radius:24px;max-width:480px;width:100%;
+    padding:26px 24px;box-shadow:0 -10px 50px -12px rgba(52,48,58,.4);
+    animation:sheetUp .35s var(--ease) both;
+  }
+  @keyframes sheetUp{from{transform:translateY(20px);opacity:.6}to{transform:none;opacity:1}}
+  .sheet h3{font-family:"Fraunces",serif;font-weight:500;font-size:1.3rem;margin:0 0 8px}
+  .sheet p{font-size:.92rem;color:#4f4956;margin:0 0 16px}
+  .help-line{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--shell-line);font-size:.92rem}
+  .help-line:last-of-type{border-bottom:1px solid var(--shell-line)}
+  .help-line b{font-weight:600}
+  .help-line a{color:var(--sage-deep);font-weight:700;text-decoration:none}
+
+  footer{margin-top:34px;text-align:center;font-size:.78rem;color:var(--muted);line-height:1.7}
+  footer a{color:var(--sage-deep);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+
+  :focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:8px}
+
+  @media (max-width:430px){
+    .wrap{padding:22px 18px 44px}
+    .cta-actions .btn{width:100%;text-align:center}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+    .breath-dot{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <a class="brand" href="https://www.shiromichaturvedi.com" target="_blank" rel="noopener">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">The Social Therapist<span>with Dr. Shiromi Chaturvedi</span></span>
+    </a>
+    <a class="crisis-link" href="#" id="crisisOpen">In crisis right now?</a>
+  </div>
+
+  <div class="progress" id="progress" aria-hidden="true">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"><span class="breath-dot"></span></div></div>
+    <div class="progress-label" id="progressLabel">Question 1 of 12</div>
+  </div>
+
+  <div class="stage">
+
+    <!-- WELCOME -->
+    <section class="panel active" id="welcome">
+      <p class="eyebrow">A gentle check-in from The Social Therapist</p>
+      <h1>How are you,<br><em>really?</em></h1>
+      <p class="lede">Twelve quiet questions to help you notice how you've been doing lately — and whether talking to someone might help. There's nothing to pass or fail here. Just a moment that's yours.</p>
+      <p class="fineprint"><b>About 2 minutes</b> &nbsp;·&nbsp; Completely private &nbsp;·&nbsp; Your answers stay on your device</p>
+      <button class="btn btn-primary" id="startBtn">Begin the check-in</button>
+      <p class="fineprint" style="margin-top:20px">This is a space for reflection, not a diagnosis.</p>
+    </section>
+
+    <!-- QUESTION -->
+    <section class="panel" id="question">
+      <p class="q-context" id="qContext">In the last two weeks, how often have you…</p>
+      <h2 class="q-text" id="qText"></h2>
+      <div class="options" id="options" role="radiogroup" aria-label="Choose how often"></div>
+      <div class="nav-row">
+        <button class="btn-link" id="backBtn">← Back</button>
+        <span class="btn-link" id="skipNote" style="cursor:default">Tap an answer to continue</span>
+      </div>
+    </section>
+
+    <!-- RESULT -->
+    <section class="panel" id="result">
+      <div class="result-badge"><span class="pip"></span><span id="resBand">Reflection</span></div>
+      <h1 id="resTitle" style="font-size:clamp(1.8rem,6vw,2.5rem)"></h1>
+      <p class="result-body" id="resBody"></p>
+
+      <div class="meter"><div class="meter-fill" id="meterFill"></div></div>
+      <div class="meter-scale"><span>Holding steady</span><span>Carrying a lot</span></div>
+
+      <div class="cta-card">
+        <h3 id="ctaTitle">Talk it through — no pressure</h3>
+        <p id="ctaText">Start with a free 10-minute consultation. We'll listen, get a sense of what's going on, and help you find the therapist on our team best suited for you.</p>
+        <div class="cta-actions">
+          <a class="btn btn-primary" href="https://form.jotform.com/212974618054460" target="_blank" rel="noopener">Book a session</a>
+          <a class="btn btn-ghost" href="https://www.shiromichaturvedi.com" target="_blank" rel="noopener">Free 10-min consult →</a>
+        </div>
+      </div>
+
+      <details class="reach">
+        <summary><span class="chev">›</span> Prefer that we reach out to you?</summary>
+        <p style="font-size:.9rem;color:#4f4956;margin:4px 0 16px">Leave your details and a member of team TST will gently get in touch. No obligation.</p>
+        <div class="field">
+          <label for="rName">First name</label>
+          <input id="rName" type="text" autocomplete="given-name" placeholder="What may we call you?">
+        </div>
+        <div class="field">
+          <label for="rEmail">Email</label>
+          <input id="rEmail" type="email" autocomplete="email" placeholder="you@email.com">
+        </div>
+        <div class="field">
+          <label for="rPhone">Phone / WhatsApp <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+          <input id="rPhone" type="tel" autocomplete="tel" placeholder="+91…">
+        </div>
+        <label class="consent"><input type="checkbox" id="rConsent"> I'm okay with The Social Therapist contacting me about this.</label>
+        <button class="btn btn-primary" id="reachBtn">Ask us to reach out</button>
+        <p id="reachMsg" style="font-size:.88rem;color:var(--sage-deep);margin:14px 0 0;display:none"></p>
+      </details>
+
+      <p class="disclaimer">A quiet reminder: this check-in is a way to reflect, not a clinical assessment or diagnosis. Only a qualified professional can offer that — and reaching out for one is a strong, kind thing to do for yourself. If things feel urgent, please see the <a href="#" id="crisisOpen2" style="color:var(--sage-deep)">crisis support</a> options.</p>
+
+      <div style="margin-top:22px"><button class="btn-link" id="restartBtn">↺ Take the check-in again</button></div>
+    </section>
+
+  </div>
+
+  <footer>
+    The Social Therapist — creating safe &amp; sensitive spaces for people.<br>
+    <a href="https://www.instagram.com/thesocialtherapist.in" target="_blank" rel="noopener">@thesocialtherapist.in</a>
+    &nbsp;·&nbsp;
+    <a href="https://www.shiromichaturvedi.com" target="_blank" rel="noopener">shiromichaturvedi.com</a>
+  </footer>
+</div>
+
+<!-- CRISIS SHEET -->
+<div class="sheet-backdrop" id="crisisSheet" role="dialog" aria-modal="true" aria-label="Crisis support">
+  <div class="sheet">
+    <h3>You don't have to hold this alone</h3>
+    <p>If you're in distress or thinking about harming yourself, please reach out right now — these helplines in India are free, confidential, and there for you.</p>
+    <div class="help-line"><span><b>Tele-MANAS</b> (Govt. of India)</span><a href="tel:14416">14416</a></div>
+    <div class="help-line"><span><b>iCall</b> (TISS)</span><a href="tel:9152987821">9152987821</a></div>
+    <div class="help-line"><span><b>Vandrevala Foundation</b></span><a href="tel:18602662345">1860-2662-345</a></div>
+    <div class="help-line"><span><b>KIRAN</b> Mental Health</span><a href="tel:18005990019">1800-599-0019</a></div>
+    <p style="margin:18px 0 0;font-size:.86rem">If you are in immediate danger, please call your local emergency number.</p>
+    <button class="btn btn-ghost" id="crisisClose" style="margin-top:8px">Close</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---- The check-in ---- */
+  var QUESTIONS = [
+    "Felt low, down, or like some of the colour has drained out of things you usually enjoy?",
+    "Found a low hum of worry — a restless \u201cwhat if\u201d running in the background of your day?",
+    "Felt tired or low on energy, even after you'd rested?",
+    "Struggled to quiet your mind enough to fall or stay asleep (or slept far more than usual)?",
+    "Been hard on yourself \u2014 spoken to yourself in a way you'd never speak to a friend?",
+    "Felt alone or unseen, even when there were people around?",
+    "Noticed tension or distance in a relationship that really matters to you?",
+    "Felt stretched thin \u2014 like you're running on empty just to keep up?",
+    "Leaned on something (scrolling, food, a drink, overworking) more than you'd like, to take the edge off?",
+    "Found that something from your past keeps surfacing in the present?",
+    "Felt like ordinary, everyday tasks took more out of you than they used to?",
+    "Wished you had a safe, neutral space to think things through, out loud?"
+  ];
+  var OPTIONS = [
+    {label:"Not at all", v:0},
+    {label:"Some days", v:1},
+    {label:"More than half the days", v:2},
+    {label:"Nearly every day", v:3}
+  ];
+
+  /* ---- Results: non-diagnostic, warm bands (0..36) ---- */
+  var BANDS = [
+    { min:0, max:7, band:"Holding steady",
+      title:"You seem to be holding steady right now.",
+      body:"From your answers, things feel relatively settled \u2014 and that's genuinely good to notice. Therapy isn't only for hard times; many people use it to keep growing, understand themselves better, or simply have one space that's entirely their own. If that appeals, the door is always open.",
+      ctaTitle:"Keep tending to yourself", 
+      ctaText:"If you'd ever like a space to think out loud or build on where you are, a free 10-minute consult is a gentle place to start." },
+    { min:8, max:16, band:"A few things weighing",
+      title:"A few things seem to be weighing on you.",
+      body:"Some of this has been sitting with you lately \u2014 and that's worth paying attention to, not pushing aside. None of it means something is \u201cwrong\u201d with you. Often a handful of sessions is enough to lighten the load and find footing again.",
+      ctaTitle:"A little support can go a long way",
+      ctaText:"Talking to someone early often makes the heavy bits feel lighter. Start with a free 10-minute consult \u2014 no pressure, no commitment." },
+    { min:17, max:25, band:"Carrying quite a lot",
+      title:"You've been carrying quite a lot lately.",
+      body:"Several things have been hard for a while now, and managing it on your own takes real strength \u2014 strength you don't have to spend alone. Speaking with a therapist could genuinely help you make sense of what's going on and feel more like yourself again.",
+      ctaTitle:"You deserve support with this",
+      ctaText:"This feels like a good moment to reach out. We'll listen first and help you find the right person on our team. A free 10-minute consult is a soft first step." },
+    { min:26, max:36, band:"Things feel heavy",
+      title:"It sounds like things have felt really heavy.",
+      body:"A lot seems to be weighing on you right now, and we're really glad you took a moment to check in. Please know this is exactly the kind of moment where talking to someone helps most \u2014 and reaching out is a sign of courage, not weakness. You don't have to carry this by yourself.",
+      ctaTitle:"Please consider reaching out soon",
+      ctaText:"We'd love to support you. The fastest way to talk to someone is to book a session, or start with a free 10-minute consult. If things feel urgent, the crisis-support lines below are there for you right now." }
+  ];
+
+  var idx = 0;
+  var answers = new Array(QUESTIONS.length).fill(null);
+
+  var el = function(id){ return document.getElementById(id); };
+  var panels = { welcome: el("welcome"), question: el("question"), result: el("result") };
+
+  function show(name){
+    Object.keys(panels).forEach(function(k){ panels[k].classList.toggle("active", k===name); });
+    el("progress").classList.toggle("show", name==="question");
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  function renderQuestion(){
+    el("qText").textContent = QUESTIONS[idx];
+    el("progressFill").style.width = (((idx) / QUESTIONS.length) * 100) + "%";
+    el("progressLabel").textContent = "Question " + (idx+1) + " of " + QUESTIONS.length;
+    el("backBtn").style.visibility = idx === 0 ? "hidden" : "visible";
+
+    var box = el("options");
+    box.innerHTML = "";
+    OPTIONS.forEach(function(o){
+      var b = document.createElement("button");
+      b.className = "opt" + (answers[idx] === o.v ? " selected" : "");
+      b.setAttribute("role","radio");
+      b.setAttribute("aria-checked", answers[idx] === o.v ? "true":"false");
+      b.innerHTML = '<span class="tick" aria-hidden="true"></span><span>'+o.label+'</span>';
+      b.addEventListener("click", function(){ choose(o.v); });
+      box.appendChild(b);
+    });
+  }
+
+  function choose(v){
+    answers[idx] = v;
+    var opts = el("options").children;
+    for (var i=0;i<opts.length;i++){
+      var sel = OPTIONS[i].v === v;
+      opts[i].classList.toggle("selected", sel);
+      opts[i].setAttribute("aria-checked", sel ? "true":"false");
+    }
+    setTimeout(function(){
+      if (idx < QUESTIONS.length - 1){ idx++; renderQuestion(); }
+      else { finish(); }
+    }, 280);
+  }
+
+  function back(){
+    if (idx > 0){ idx--; renderQuestion(); }
+  }
+
+  function finish(){
+    var total = answers.reduce(function(a,b){ return a + (b||0); }, 0);
+    var maxTotal = QUESTIONS.length * 3;
+    var band = BANDS.find(function(b){ return total >= b.min && total <= b.max; }) || BANDS[BANDS.length-1];
+
+    el("resBand").textContent = band.band;
+    el("resTitle").textContent = band.title;
+    el("resBody").textContent = band.body;
+    el("ctaTitle").textContent = band.ctaTitle;
+    el("ctaText").textContent = band.ctaText;
+
+    el("progressFill").style.width = "100%";
+    show("result");
+    setTimeout(function(){
+      el("meterFill").style.width = Math.round((total / maxTotal) * 100) + "%";
+    }, 120);
+  }
+
+  function restart(){
+    idx = 0;
+    answers = new Array(QUESTIONS.length).fill(null);
+    el("meterFill").style.width = "0";
+    renderQuestion();
+    show("welcome");
+  }
+
+  /* ---- reach-out ---- */
+  var INTAKE_URL = "https://form.jotform.com/212974618054460";
+  function submitReach(){
+    var name = el("rName").value.trim();
+    var email = el("rEmail").value.trim();
+    var phone = el("rPhone").value.trim();
+    var consent = el("rConsent").checked;
+    var msg = el("reachMsg");
+
+    if (!name || !email){ msg.style.display="block"; msg.style.color="#b06a5f"; msg.textContent="Please add at least your name and email so we can reach you."; return; }
+    if (!consent){ msg.style.display="block"; msg.style.color="#b06a5f"; msg.textContent="Please tick the consent box so we know it's okay to contact you."; return; }
+
+    /* ====================================================================
+       LEAD DELIVERY — wire this to your own backend when ready.
+       No backend is connected yet, so this page can't store leads on its
+       own. Until it is, submitting sends the person to the intake form,
+       which does capture the lead. To capture name / email / phone HERE
+       instead — into Fillout, Airtable, or Google Sheets via Apps Script —
+       replace the redirect below with a POST to your endpoint:
+
+         fetch("https://YOUR-ENDPOINT-URL", {
+           method:"POST",
+           headers:{"Content-Type":"application/json"},
+           body: JSON.stringify({ name:name, email:email, phone:phone })
+         });
+       ==================================================================== */
+    msg.style.display="block"; msg.style.color="var(--sage-deep)";
+    msg.textContent="Thanks, "+name+" — taking you to a quick form so the team can reach you.";
+    setTimeout(function(){ window.location.href = INTAKE_URL; }, 900);
+  }
+
+  /* ---- crisis sheet ---- */
+  function openCrisis(e){ if(e) e.preventDefault(); el("crisisSheet").classList.add("show"); }
+  function closeCrisis(){ el("crisisSheet").classList.remove("show"); }
+
+  /* ---- wire up ---- */
+  el("startBtn").addEventListener("click", function(){ renderQuestion(); show("question"); });
+  el("backBtn").addEventListener("click", back);
+  el("restartBtn").addEventListener("click", restart);
+  el("reachBtn").addEventListener("click", submitReach);
+  el("crisisOpen").addEventListener("click", openCrisis);
+  el("crisisOpen2").addEventListener("click", openCrisis);
+  el("crisisClose").addEventListener("click", closeCrisis);
+  el("crisisSheet").addEventListener("click", function(e){ if(e.target === this) closeCrisis(); });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeCrisis(); });
+})();
+</script>
+</body>
+</html>
